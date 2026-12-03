@@ -169,7 +169,9 @@ import StudioCore
         let (root, runDir) = try tempRun()
         defer { try? FileManager.default.removeItem(at: root) }
         let draft = FilmDraft(brief: "A launch film for Tally.", duration: 30, aspect: "16:9", brand: nil)
-        XCTAssertTrue(try BriefSeed.seedFile(at: runDir.appendingPathComponent("session.json"), title: "Tally", draft: draft))
+        // Studio writes the brief into director-job.json; the engine seeds session.json from it (here: the file stands in for that).
+        try JSONEncoder().encode(BriefSeed.placeholder(brief: BriefSeed.jobBrief(title: "Tally", draft: draft), now: Date()))
+            .write(to: runDir.appendingPathComponent("session.json"))
         let model = model(for: runDir, root: root)
         defer { model.stop() }
         await expectSoon { model.isConnected }

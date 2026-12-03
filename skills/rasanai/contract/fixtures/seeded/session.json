@@ -1,0 +1,52 @@
+{
+  "title": "Atlas",
+  "current": "brief",
+  "steps": {
+    "brief": {
+      "status": "working",
+      "fields": {
+        "subject": "A launch film for Atlas, the notes app that follows you across devices",
+        "length_s": 30,
+        "aspect": "16:9",
+        "format": {
+          "tile": "launch",
+          "option": "feature-launch",
+          "scope": "universal"
+        },
+        "kind": "feature launch",
+        "brand_name": "Atlas",
+        "use_brand": true,
+        "sound": {
+          "version": 1,
+          "revision": 1,
+          "source": "user",
+          "choices": {
+            "voiceover": "yes",
+            "pace": "steady",
+            "feeling": "warm",
+            "effects": "light",
+            "music_source": "library"
+          },
+          "explicit": [
+            "voiceover"
+          ]
+        },
+        "narration": true
+      },
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Reading your brief",
+      "level": "info"
+    }
+  ],
+  "working": {
+    "msg": "Reading your brief…",
+    "t": "2026-01-01T00:00:00.000Z"
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "schema": 1
+}

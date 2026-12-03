@@ -112,19 +112,24 @@ final class DirectorRuntime {
             try Data(run.lastPathComponent.utf8).write(to: project.appendingPathComponent(".rasanai/current"), options: .atomic)
         }
         let session = run.appendingPathComponent("session.json")
-        // The brief was already written in the New film form: seed it so no console ever asks for it again.
-        // This also covers resumed and queued runs whose session never got past the empty start.
-        let seededBrief = try BriefSeed.seedFile(at: session, title: project.lastPathComponent, draft: FilmDraft.load(in: project))
-        // The launch prompt only promises a brief when the session really carries one.
-        let briefInSession = seededBrief || ((try? SessionSnapshot(data: Data(contentsOf: session)))?.step("brief")["fields"]["subject"].string ?? "").isEmpty == false
+        // The brief was already written in the New film form: it goes into director-job.json (below) and the engine seeds session.json
+        // from it, so no console ever asks for it again. A run that already has a session.json (a resume) is never touched.
+        let draft = FilmDraft.load(in: project)
+        let jobBrief = BriefSeed.jobBrief(title: project.lastPathComponent, draft: draft)
+        // The launch prompt only promises a brief when the session will really carry one.
+        let briefInSession: Bool
+        if FileManager.default.fileExists(atPath: session.path) {
+            briefInSession = ((try? SessionSnapshot(data: Data(contentsOf: session)))?.step("brief")["fields"]["subject"].string ?? "").isEmpty == false
+        } else {
+            briefInSession = !(jobBrief["subject"].string ?? "").isEmpty
+        }
         status = "Starting \(agent.title)…"
         DirectorPermissions.prepareDataFolders(home: FileManager.default.homeDirectoryForCurrentUser, toolsDirectory: LocalAgent.managedToolsDirectory)
-        let draft = FilmDraft.load(in: project)
         let launch = try DirectorLaunch(agent: agent, executable: executable, engine: engine, project: project, run: run,
             request: request, model: model ?? settings.model(for: agent), allowUnrestrictedTools: unrestrictedTools ?? settings.allowUnrestrictedTools, briefSeeded: briefInSession,
             pace: draft?.pace ?? settings.pace, modelPlan: draft?.modelPlan ?? .recommended,
             readFolders: draft?.readOnlyFolders ?? [], readFiles: draft?.readOnlyFiles ?? [])
-        let job = JSONValue.object(["executable": .string(executable.path), "arguments": .array(launch.arguments.map(JSONValue.string)), "cwd": .string(project.path)])
+        let job = JSONValue.object(["executable": .string(executable.path), "arguments": .array(launch.arguments.map(JSONValue.string)), "cwd": .string(project.path), "brief": jobBrief])
         let jobURL = run.appendingPathComponent("director-job.json")
         try JSONEncoder().encode(job).write(to: jobURL, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: jobURL.path)

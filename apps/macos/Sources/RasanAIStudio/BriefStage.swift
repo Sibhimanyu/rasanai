@@ -21,16 +21,17 @@ struct BriefStage: View {
     @FocusState private var subjectFocused: Bool
 
     private var payload: JSONValue { model.payload(step) }
-    private var fields: [String: JSONValue] { draft ?? payload["fields"].object }
-    private var choices: JSONValue { payload["choices"] }
+    private var data: BriefPayload { BriefPayload(payload) }
+    private var fields: [String: JSONValue] { draft ?? data.fields }
+    private var choices: JSONValue { data.choices }
     /// The intake box shows until there is a subject (a `needs_source` push, an empty subject, or a fresh brief).
     private var needsSource: Bool { (fields["subject"]?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     /// The director asked what the video is about, so the answer also goes back as `source`.
-    private var sourceWasAsked: Bool { payload["needs_source"].bool == true || (payload["fields"]["subject"].string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var sourceWasAsked: Bool { data.sourceWasAsked }
     private var catalog: FormatCatalog? { FormatCatalog.installed }
     /// The format in force: the person's pick, else what the brief carries (fields, then the director's push).
     private var format: FormatPick? {
-        picked ?? FormatPick(json: fields["format"] ?? .null) ?? FormatPick(json: payload["format"])
+        picked ?? FormatPick(json: fields["format"] ?? .null) ?? FormatPick(json: data.pushedFormat)
     }
     private var formatOption: FormatCatalog.Option? { catalog?.option(format?.option) }
     /// The format picker replaces the old kind menu, except when the director narrowed the kinds itself and picked no format.
@@ -41,8 +42,8 @@ struct BriefStage: View {
     @Environment(\.crewCharacter) private var character
 
     var body: some View {
-        let findings = payload["findings"].array
-        let captures = payload["captures"].array
+        let findings = data.findings
+        let captures = data.captures
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 header
@@ -78,7 +79,7 @@ struct BriefStage: View {
                     .font(.system(size: 28, weight: .semibold)).tracking(-0.5)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if let context = payload["context"].string, !context.isEmpty {
+                if let context = data.common.context, !context.isEmpty {
                     Text(context).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

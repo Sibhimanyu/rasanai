@@ -79,19 +79,20 @@ public struct StyleframesPayload: Equatable, Sendable {
     }
 
     public init(_ payload: JSONValue) {
-        let heroes = payload["heroes"].array.compactMap(\.identifier)
-        let sheet = payload["sheet"].string
-        let recommended = payload["recommended"].identifier
-        let unplaced: [UnplacedMoment] = payload["unplaced_moments"].array.compactMap { value in
+        let data = StyleframesStepPayload(payload)
+        let heroes = data.heroes
+        let sheet = data.sheet
+        let recommended = data.recommended
+        let unplaced: [UnplacedMoment] = data.unplacedMoments.compactMap { value in
             guard let id = value["id"].identifier else { return nil }
             return UnplacedMoment(id: id, name: Self.first(value, ["name", "title"]) ?? id, why: Self.first(value, ["why"]))
         }
-        if !payload["frames"].array.isEmpty {
-            let frames = payload["frames"].array.enumerated().compactMap { index, value in Self.frame(value, index: index) }
+        if !data.frames.isEmpty {
+            let frames = data.frames.enumerated().compactMap { index, value in Self.frame(value, index: index) }
             self.init(frames: frames, heroes: heroes, sheet: sheet, recommended: recommended, unplaced: unplaced)
         } else {
-            let captions = payload["captions"].array
-            let frames: [Styleframe] = payload["images"].array.enumerated().compactMap { index, value in
+            let captions = data.captions
+            let frames: [Styleframe] = data.images.enumerated().compactMap { index, value in
                 guard let image = value.string ?? Self.first(value, ["path", "src", "file", "image"]) else { return nil }
                 let caption = index < captions.count ? Self.text(captions[index]) : nil
                 let title = caption ?? Self.first(value, ["caption", "title"]) ?? "Frame \(index + 1)"

@@ -60,6 +60,7 @@ import { recordTaste } from "./memory.mjs";
 import { recordRating, recordSignal } from "./taste.mjs"; // taste memory: ratings after the final, and what the user does (picks, passes, more, notes, redos)
 import { addLesson } from "./lessons.mjs"; // Plan 10: a "don't use this font" note is kept as a scoped user preference (never a universal rule)
 import { acquire, release, withLock } from "./lib/runlock.mjs";
+import { shapePayload, briefSeedSession } from "./lib/payloads.mjs"; // contract/payloads.md: what each step's payload carries (defaults, coercions, warnings)
 import { briefFormat, loadFormats, SCOPES as FORMAT_SCOPES } from "./lib/formats.mjs";
 import { noteDowngrade, readDowngrades, downgradeFeed, SEVERITIES } from "./lib/downgrade.mjs";
 import { LAYERS, NOTE_LAYERS, snapshot, drift, relock } from "./lib/locks.mjs";
@@ -199,36 +200,24 @@ function mergeDowngrades(s) {
     activity(s, feed.msg, feed.level, s.working && s.working.msg);
   }
 }
-// story payload: `boards` is one entry per concept; with none pushed it is derived from the stories' own shots[] (the concept schema). Old fields stay.
-const SKILL_DIR_C = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-function normalizeStoryBoards(data) {
-  const str = (x) => (x == null ? "" : String(x));
-  let shotOf = (sh, i) => ({ id: str(sh.id) || `s${String(i + 1).padStart(2, "0")}`, t: Number.isFinite(Number(sh.t)) ? Number(sh.t) : null, ...(sh.image ? { image: str(sh.image) } : {}), words: str(sh.words), move: str(sh.move), carrier_state: str(sh.carrier_state), transition: str(sh.transition), ...(sh.see ? { see: str(sh.see) } : {}) });
-  const idx = (f, key) => { try { return Object.fromEntries((readJSON(path.join(SKILL_DIR_C, f), {})[key] || []).map((x) => [x.id, x.name])); } catch { return {}; } };
-  const moveNames = idx("library/moves/index.json", "moves"), worldNames = idx("library/styles/atlas/index.json", "styles");
-  const shotOf0 = shotOf;
-  shotOf = (sh, i) => { const o = shotOf0(sh, i); if (o.move && moveNames[o.move]) o.move_name = moveNames[o.move]; return o; };
-  const boards = (Array.isArray(data.boards) ? data.boards : []).filter(isObj).map((b) => ({ ...b, concept: str(b.concept || b.id), shots: (Array.isArray(b.shots) ? b.shots : []).filter(isObj).map(shotOf) })).filter((b) => b.concept);
-  if (!boards.length && Array.isArray(data.stories)) {
-    for (const st of data.stories.filter((x) => isObj(x) && Array.isArray(x.shots) && x.shots.length)) {
-      boards.push({ concept: str(st.id), image: str(st.board_image || st.board || st.story_board) || undefined, shots: st.shots.filter(isObj).map(shotOf), style_world: st.style_world, carrier: st.carrier, signature_moment: st.signature_moment, sound_mode: st.sound_mode });
-    }
-  }
-  for (const b of boards) { const st = (Array.isArray(data.stories) ? data.stories : []).find((x) => isObj(x) && str(x.id) === b.concept); if (st && b.style_world == null && st.style_world != null) b.style_world = st.style_world; }
-  for (const b of boards) { const w = typeof b.style_world === "string" ? b.style_world : null; if (w && worldNames[w]) b.style_world_name = worldNames[w]; }
-  if (boards.length) data.boards = boards;
-  else delete data.boards;
+// A run RasanAI Studio starts has its brief in director-job.json (`brief`, contract/payloads.md, "The director job"). The first command of a headless run
+// that finds no session.json seeds it: steps.brief working with the brief's fields, current "brief", one activity "Reading your brief". Never when a
+// session already has a step (a resume, a run under way; an empty start with no steps is still seeded), and never for a run without a job file or a brief (the browser console).
+function seedFromJob() {
+  if (!HEADLESS) return;
+  const emptyStart = (s) => s && typeof s === "object" && s.steps && typeof s.steps === "object" && Object.keys(s.steps).length === 0;
+  if (fs.existsSync(F.session) && !emptyStart(readJSON(F.session, null))) return;
+  const job = readJSON(path.join(RUN, "director-job.json"), null);
+  if (!job || !job.brief || typeof job.brief !== "object" || Array.isArray(job.brief)) return;
+  withLock(F.sessionLock, () => {
+    const had = fs.existsSync(F.session);
+    const cur = had ? readJSON(F.session, null) : null;
+    if (had && !emptyStart(cur)) return;
+    const seed = briefSeedSession(job.brief, now());
+    saveSession(cur ? { ...cur, ...seed, activity: [...(Array.isArray(cur.activity) ? cur.activity : []), ...(seed.activity || [])] } : seed);
+  });
 }
-// style-frames payload: per concept, 3 hero frames + the juror's verdict. Every gate passed -> an optional review that closes itself (nothing asked);
-// any gate failed or no gate yet -> it waits for Approve / Rework unless --status says otherwise.
-function normalizeStyleConcepts(data, a) {
-  if (!Array.isArray(data.concepts)) return;
-  data.concepts = data.concepts.filter(isObj).map((c, i) => ({ ...c, id: String(c.id ?? c.concept ?? `concept-${i + 1}`), frames: (Array.isArray(c.frames) ? c.frames : []).filter(isObj).slice(0, 3) }));
-  try { const wn = Object.fromEntries((readJSON(path.join(SKILL_DIR_C, "library/styles/atlas/index.json"), {}).styles || []).map((x) => [x.id, x.name])); for (const c of data.concepts) if (typeof c.style_world === "string" && wn[c.style_world]) c.style_world_name = wn[c.style_world]; } catch {}
-  const gated = data.concepts.length > 0 && data.concepts.every((c) => isObj(c.gate) && (c.gate.ok === true || c.gate.action === "build"));
-  if (gated && !a.status && !data.status) { data.status = "done"; data.optional_review = true; data.auto_continued = true; }
-  else if (!a.status && !data.status) data.status = "awaiting";
-}
+seedFromJob();
 function parseData() {
   if (args.file) return readJSON(path.resolve(String(args.file)), null) ?? die(`cannot read JSON from ${args.file}`);
   if (args.data) {
@@ -875,8 +864,11 @@ if (cmd === "push") {
     }
     s.applied = (s.applied || []).filter((id) => !(s.comments || []).some((c) => c.id === id && c.step === args.step));
   }
-  if (args.step === "story") normalizeStoryBoards(data);
-  if (args.step === "styleframes") normalizeStyleConcepts(data, args);
+  // the payload's shape (contract/payloads.md): defaults filled, slips coerced, never refused. A --merge or decision-only push is shaped only where it speaks.
+  const onlyDecision = (args.status === "done" || data.status === "done") && Object.keys(data).every((k) => ["decision", "status"].includes(k));
+  const shaped = shapePayload(args.step, data, { status: args.status && args.status !== true ? String(args.status) : undefined, partial: !!args.merge || onlyDecision });
+  if (shaped.payload !== data) { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, shaped.payload); }
+  for (const w of shaped.warnings) console.error("payload warning: " + w);
   // the decision log is append-only: a changed decision keeps the old call, and says why it lost
   const because = String(args.because !== undefined && args.because !== true ? args.because : data.because || "").trim();
   delete data.because;
@@ -890,10 +882,10 @@ if (cmd === "push") {
   // a push REPLACES the step's payload (stale options, issues or a "you sent" banner must
   // not survive a re-push); --merge keeps the previous fields for small incremental updates
   // closing a step with only its decision keeps what it showed (the animatic's scenes stay viewable)
-  const onlyDecision = (args.status === "done" || data.status === "done") && Object.keys(data).every((k) => ["decision", "status"].includes(k));
   const base = args.merge || onlyDecision ? prev : {};
   const next = { ...base, ...data, status: args.status || data.status || (args.step === "build" ? "working" : "awaiting"), updated: now() };
   // a --merge into a step the person already answered (the budget merged after Start) must not reopen it: keep its status and its "you sent" banner
+  if (shaped.warnings.length) next.warnings = shaped.warnings; else delete next.warnings; // what the shaping had to fix, for whoever pushed it (contract/payloads.md)
   const keepSubmitted = !!args.merge && !args.status && !data.status && (!!prev.sent || prev.status === "done") && prev.status !== "working";
   if (keepSubmitted) { next.status = prev.status; if (prev.sent) next.sent = prev.sent; } else delete next.sent;
   // history survives every re-push of the step

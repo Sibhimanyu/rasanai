@@ -42,9 +42,7 @@ private func mpbIsHTML(_ path: String?) -> Bool { ["html", "htm"].contains(mpbEx
 
 /// The id to preselect: what was already sent, else Claude's pick, else the first.
 private func mpbInitial(_ payload: JSONValue, ids: [String], fallback: String? = nil) -> String? {
-    if let sent = payload["sent"]["value"].identifier, ids.contains(sent) { return sent }
-    if let rec = payload["recommended"].identifier, ids.contains(rec) { return rec }
-    return fallback.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first
+    StepPayload(payload).initialChoice(ids: ids, fallback: fallback)
 }
 
 private func mpbSend(_ model: FilmSessionModel, _ step: String, _ type: String, _ value: JSONValue = .null, note: String = "") {

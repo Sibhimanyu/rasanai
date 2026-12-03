@@ -25,9 +25,10 @@ struct LookStage: View {
     @State private var showMotionLibrary = false
 
     private var payload: JSONValue { model.payload(step) }
+    private var data: LookPayload { LookPayload(payload) }
     private var items: [LookItem] { LookItem.parse(payload) }
-    private var isFilms: Bool { !payload["films"].array.isEmpty && payload["styles"].array.isEmpty }
-    private var recommendedID: String? { payload["recommended"].identifier }
+    private var isFilms: Bool { data.isFilms }
+    private var recommendedID: String? { data.recommended }
     private var current: LookItem? {
         items.first { $0.id == selection } ?? items.first { $0.id == recommendedID } ?? items.first
     }
@@ -36,8 +37,8 @@ struct LookStage: View {
 
     /// Windows at least this wide put the crew header, tiles and inspector on the left and the preview on the right.
     private static let wideThreshold: CGFloat = 1000
-    private var question: String { payload["question"].string ?? (isFilms ? "Which film do you want?" : "Find the right feeling.") }
-    private var context: String? { payload["context"].string ?? payload["sub"].string }
+    private var question: String { data.question }
+    private var context: String? { data.context }
 
     var body: some View {
         GeometryReader { outer in
@@ -60,7 +61,7 @@ struct LookStage: View {
                 Task { await model.send(step: step, type: "choose", value: .string(current.id), note: note) }
             }
         }
-        .onChange(of: payload["sound"]) { _, _ in soundDraft = nil }
+        .onChange(of: data.sound) { _, _ in soundDraft = nil }
         .onChange(of: items.map(\.id)) { _, ids in
             if let selection, !ids.contains(selection) { self.selection = nil }
         }
@@ -119,8 +120,8 @@ struct LookStage: View {
             // The options sit above the preview, so the selected look's details get the whole left column.
             VStack(alignment: .leading, spacing: 16) {
                 LookTiles(items: items, selectedID: current.id, recommendedID: recommendedID, aspect: aspect,
-                          hook: payload["hook"].string, compact: true) { selection = $0 }
-                LookHero(item: current, aspect: aspect, hook: payload["hook"].string ?? current.hook, maxHeight: .infinity,
+                          hook: data.hook, compact: true) { selection = $0 }
+                LookHero(item: current, aspect: aspect, hook: data.hook(fallback: current.hook), maxHeight: .infinity,
                          working: model.refineMessage(step))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
@@ -136,9 +137,9 @@ struct LookStage: View {
         return HStack(alignment: .top, spacing: Workspace.columnGap) {
             VStack(alignment: .leading, spacing: 16) {
                 LookTiles(items: items, selectedID: current.id, recommendedID: recommendedID, aspect: aspect,
-                          hook: payload["hook"].string) { selection = $0 }
+                          hook: data.hook) { selection = $0 }
                     .frame(maxHeight: 142, alignment: .top)
-                LookHero(item: current, aspect: aspect, hook: payload["hook"].string ?? current.hook, working: model.refineMessage(step))
+                LookHero(item: current, aspect: aspect, hook: data.hook(fallback: current.hook), working: model.refineMessage(step))
                     .frame(maxHeight: heroHeight, alignment: .top)
                 if isFilms && !current.frames.isEmpty {
                     LookFrames(item: current, aspect: aspect)
@@ -159,8 +160,8 @@ struct LookStage: View {
     private func fallbackWorkspace(_ current: LookItem) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             LookTiles(items: items, selectedID: current.id, recommendedID: recommendedID, aspect: aspect,
-                      hook: payload["hook"].string) { selection = $0 }
-            LookHero(item: current, aspect: aspect, hook: payload["hook"].string ?? current.hook, working: model.refineMessage(step))
+                      hook: data.hook) { selection = $0 }
+            LookHero(item: current, aspect: aspect, hook: data.hook(fallback: current.hook), working: model.refineMessage(step))
             if isFilms && !current.frames.isEmpty { LookFrames(item: current, aspect: aspect) }
             rail(current).workspacePanel()
         }
@@ -227,7 +228,7 @@ struct LookStage: View {
 
     /// Saved choices: this step's `sound` record, else what the brief carried; unset reads as Recommend for me.
     private var soundValue: SoundDirection {
-        soundDraft ?? SoundDirection(json: payload["sound"]) ?? SoundDirection(json: model.payload("brief")["fields"]["sound"]) ?? SoundDirection()
+        soundDraft ?? SoundDirection(json: data.sound) ?? SoundDirection(json: model.payload("brief")["fields"]["sound"]) ?? SoundDirection()
     }
 
     /// ONE `sound-direction` action: the choices (SoundDirection.json), plus `revision_request` for a shortlist quick revision.
@@ -242,7 +243,7 @@ struct LookStage: View {
     @ViewBuilder private func motionAndSound(_ current: LookItem) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SoundDirectionSection(sound: soundValue, enabled: canAct) { sendSound($0) }
-            SoundCandidatesView(candidates: SoundCandidate.parse(payload["sound"]), enabled: canAct) { kind, id in
+            SoundCandidatesView(candidates: SoundCandidate.parse(data.sound), enabled: canAct) { kind, id in
                 sendSound(soundValue, revision: (kind, id))
             }
             if current.video != nil {
@@ -360,7 +361,8 @@ struct LookItem: Identifiable, Equatable {
     }
 
     static func parse(_ payload: JSONValue) -> [LookItem] {
-        let styles = payload["styles"].array
+        let look = LookPayload(payload)
+        let styles = look.styles
         if !styles.isEmpty {
             return styles.prefix(3).enumerated().map { index, s in
                 let style = s["style"]
@@ -371,7 +373,7 @@ struct LookItem: Identifiable, Equatable {
                                 references: s["references"].strings, recipe: recipe(style["recipe"]))
             }
         }
-        return payload["films"].array.prefix(3).enumerated().map { index, f in
+        return look.films.prefix(3).enumerated().map { index, f in
             LookItem(id: f["id"].identifier ?? "\(index)", label: f["angle"].string ?? ["Sure", "Bold", "Wild"][min(index, 2)],
                      name: f["title"].string ?? "Film \(index + 1)", blend: f["logline"].string ?? "", why: f["why"].string ?? "",
                      hook: f["hook"].string, poster: f["poster"].string ?? f["frames"].strings.first, video: video(f),

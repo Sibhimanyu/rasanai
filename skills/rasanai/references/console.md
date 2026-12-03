@@ -123,6 +123,8 @@ Every panel except Build has a note box, "Send note" and "You decide this step".
 
 ## Per-step payloads
 
+The key list per step, its defaults and the `steps.<id>.warnings` a push records are in `contract/payloads.md` (`scripts/lib/payloads.mjs` owns them; `push` shapes every payload and never rejects one). The tables below say what each key means and how the page shows it; where they differ from that file or the code, the code wins. A Studio run's `director-job.json` carries the `brief` that seeds the session (same file).
+
 The five calls:
 
 | Step | Fields |

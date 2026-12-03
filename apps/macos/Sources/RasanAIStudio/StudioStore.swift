@@ -406,7 +406,8 @@ final class StudioStore {
         guard let path = UserDefaults.standard.string(forKey: DirectorRuntime.activeRunKey) ?? DirectorRuntime.liveDriverRuns().first?.path else { return }
         let run = URL(fileURLWithPath: path)
         guard run.deletingLastPathComponent().lastPathComponent == ".rasanai",
-              FileManager.default.fileExists(atPath: run.appendingPathComponent("session.json").path) else { return }
+              FileManager.default.fileExists(atPath: run.appendingPathComponent("session.json").path)
+                || FileManager.default.fileExists(atPath: run.appendingPathComponent("director-job.json").path) else { return }
         let project = run.deletingLastPathComponent().deletingLastPathComponent()
         if runtime.adopt(run: run, project: project) {
             // The init loop marked the queue entry interrupted; its director is in fact still working, so the queue carries on when it ends.
@@ -755,7 +756,11 @@ final class StudioStore {
         let identity = UUID(); runOpenGeneration = identity
         Task {
         do {
-            let state = try await Task.detached { try SessionSnapshot(data: Data(contentsOf: run.appendingPathComponent("session.json"))) }.value
+            let state = try await Task.detached { () throws -> SessionSnapshot in
+                // A film just started has no session.json until the engine's first command: show its brief from the job meanwhile.
+                guard let read = RunTransport(run: run).readSessionOrPlaceholder() else { throw StudioError.invalidSession }
+                return read.snapshot
+            }.value
             guard runOpenGeneration == identity else { return }
             guard !runtime.isOccupied || run == runtime.runURL else { errorMessage = "Stop the director before switching films."; return }
             // A director may still be working on this run (the app was closed or updated): take it over before anything resets.

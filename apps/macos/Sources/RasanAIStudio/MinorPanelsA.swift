@@ -104,39 +104,32 @@ struct BrandPanel: View {
     @State private var seeded = false
 
     private var payload: JSONValue { model.payload(step) }
-    private var brand: JSONValue { payload["brand"] }
+    private var data: BrandPayload { BrandPayload(payload) }
+    private var brand: JSONValue { data.brand }
 
     private static let roleOrder = ["canvas", "ink", "accent", "surface", "muted"]
 
     private var roles: [(name: String, hex: String)] {
-        let all = brand["roles"].object.compactMapValues { $0.string }
+        let all = data.roles
         let known = Self.roleOrder.compactMap { key in all[key].map { (key, $0) } }
         let rest = all.keys.filter { !Self.roleOrder.contains($0) }.sorted().map { ($0, all[$0] ?? "") }
         return known + rest
     }
 
     private var fonts: [(role: String, family: String)] {
-        brand["fonts"].object.keys.sorted { a, b in
+        data.fonts.keys.sorted { a, b in
             let order = ["display", "body", "mono"]
             return (order.firstIndex(of: a) ?? 9, a) < (order.firstIndex(of: b) ?? 9, b)
-        }.compactMap { key in
-            let value = brand["fonts"][key]
-            guard let family = value.string ?? value["family"].string else { return nil }
-            return (key, family)
-        }
+        }.compactMap { key in data.fonts[key].map { (key, $0) } }
     }
 
-    private var modes: [String] { brand["modes"].array.compactMap { $0.string } }
+    private var modes: [String] { data.modes }
 
-    private var boardImage: String? {
-        if let image = payload["image"].string { return image }
-        if let board = payload["board"].string, ["png", "jpg", "jpeg", "webp"].contains((board as NSString).pathExtension.lowercased()) { return board }
-        return nil
-    }
+    private var boardImage: String? { data.boardImage }
 
     var body: some View {
-        if brand == .null {
-            PanelEmpty(symbol: "paintbrush.pointed", text: payload["unavailable"].string
+        if !data.hasBrand {
+            PanelEmpty(symbol: "paintbrush.pointed", text: data.common.unavailable
                        ?? "If the project has a brand reference (DESIGN.md), it appears here: its colours by role, its type and its rules, ready to be the look.")
                 .stepPrimary("Carry on without it", symbol: "arrow.right") { note in send(["use": .string("none")], note: note) }
         } else {
@@ -147,11 +140,11 @@ struct BrandPanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 22) {
             hero
-            if brand["logo"] != .null { logoRow }
+            if data.logo != .null { logoRow }
             if !roles.isEmpty { swatches }
             if !fonts.isEmpty { typeSpecimens }
             if !modes.isEmpty { modePicker }
-            if !(brand["warnings"].array.isEmpty) { warnings }
+            if !data.warningNotes.isEmpty { warnings }
             HStack(spacing: 14) {
                 Button { send(["use": .string("remix"), "mode": modeValue], note: "") } label: {
                     Label("My brand, on a new layout", systemImage: "rectangle.3.group")
@@ -159,7 +152,7 @@ struct BrandPanel: View {
                 .controlSize(.large).disabled(!model.canAct(on: step))
                 Button("Don't use it for this video") { send(["use": .string("none")], note: "") }
                     .buttonStyle(.link).disabled(!model.canAct(on: step))
-                if boardImage == nil { OpenInBrowserButton(path: payload["board"].string, title: "Open the brand board") }
+                if boardImage == nil { OpenInBrowserButton(path: data.board, title: "Open the brand board") }
             }
         }
         .stepPrimary("Use my brand as the look", symbol: "checkmark.seal") { note in send(["use": .string("direct"), "mode": modeValue], note: note) }
@@ -186,8 +179,8 @@ struct BrandPanel: View {
                     .accessibilityLabel("Brand board")
             }
             VStack(alignment: .leading, spacing: 6) {
-                if let name = brand["name"].string { Text(name).font(.system(size: 22, weight: .semibold)) }
-                Text("From \(brand["source"].string ?? "DESIGN.md")").font(.system(size: 12)).foregroundStyle(.secondary)
+                if let name = data.name { Text(name).font(.system(size: 22, weight: .semibold)) }
+                Text("From \(data.source)").font(.system(size: 12)).foregroundStyle(.secondary)
                 if boardImage != nil, !roles.isEmpty {
                     Text("\(roles.count) colour roles · \(fonts.count) typefaces\(modes.isEmpty ? "" : " · " + modes.joined(separator: " + ") + " modes")")
                         .font(.system(size: 12)).foregroundStyle(.secondary)
@@ -199,7 +192,7 @@ struct BrandPanel: View {
 
     /// The logo file the film will place, or the plain statement that none was found (the name is then set in type).
     @ViewBuilder private var logoRow: some View {
-        let logo = brand["logo"]
+        let logo = data.logo
         HStack(spacing: 14) {
             if let file = logo["file"].string {
                 LogoThumb(url: model.fileURL(file))
@@ -297,7 +290,7 @@ struct BrandPanel: View {
 
     private var warnings: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(brand["warnings"].array.enumerated()), id: \.offset) { _, warning in
+            ForEach(Array(data.warningNotes.enumerated()), id: \.offset) { _, warning in
                 Label(warning.string ?? "", systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 12)).foregroundStyle(Color(nsColor: .systemOrange))
                     .labelStyle(.titleAndIcon)
@@ -321,26 +314,20 @@ struct ResearchPanel: View {
     init(model: FilmSessionModel, step: String) { self.model = model; self.step = step }
 
     private var payload: JSONValue { model.payload(step) }
-    private var findings: [(text: String, source: String?)] {
-        let raw = payload["findings"].array.isEmpty ? payload["notes"].array : payload["findings"].array
-        return raw.compactMap { item in
-            if let text = item.string { return (text, nil) }
-            guard let text = item["text"].string ?? item["finding"].string ?? item["title"].string else { return nil }
-            return (text, item["source"].string ?? item["url"].string)
-        }
-    }
+    private var data: ResearchPayload { ResearchPayload(payload) }
+    private var findings: [(text: String, source: String?)] { data.findings }
 
     var body: some View {
-        if !payload["options"].array.isEmpty {
+        if !data.common.options.isEmpty {
             GenericPanel(model: model, step: step)
         } else {
             VStack(alignment: .leading, spacing: 18) {
-                if let decision = payload["decision"].string, model.status(step) != "done" {
+                if let decision = data.common.decision, model.status(step) != "done" {
                     Label(decision, systemImage: "magnifyingglass").font(.system(size: 14)).stageCard()
                 }
                 if findings.isEmpty {
                     PanelEmpty(symbol: "text.magnifyingglass",
-                               text: payload["decision"].string == nil
+                               text: data.common.decision == nil
                                ? "The reading appears here: what was found on the web and, with your permission, in your project."
                                : "That is everything found for this step. The line above says what it read and what it found.")
                 } else {
@@ -379,9 +366,10 @@ struct RoutePanel: View {
     @State private var selected: String?
 
     private var payload: JSONValue { model.payload(step) }
-    private var options: [JSONValue] { payload["options"].array }
-    private var recommended: String? { payload["recommended"].identifier }
-    private var chosen: String? { payload["sent"]["value"].identifier }
+    private var data: StepPayload { StepPayload(payload) }
+    private var options: [JSONValue] { data.options }
+    private var recommended: String? { data.recommended }
+    private var chosen: String? { data.chosen }
     private var current: String? { selected ?? recommended ?? options.first?["id"].identifier }
 
     var body: some View {
@@ -438,7 +426,8 @@ struct FootagePanel: View {
     @State private var seeded: JSONValue?
 
     private var payload: JSONValue { model.payload(step) }
-    private var clips: [JSONValue] { payload["clips"].array }
+    private var data: FootagePayload { FootagePayload(payload) }
+    private var clips: [JSONValue] { data.clips }
     private func key(_ clip: JSONValue) -> String { clip["id"].identifier ?? clip["name"].string ?? "" }
 
     var body: some View {
@@ -471,7 +460,7 @@ struct FootagePanel: View {
     private func seed() {
         guard seeded != payload else { return }
         seeded = payload
-        if let sent = payload["sent"]["value"]["include"].array as [JSONValue]?, !sent.isEmpty {
+        if case let sent = data.sentInclude, !sent.isEmpty {
             included = Set(sent.compactMap { $0.identifier })
         } else {
             included = Set(clips.filter { $0["error"].string == nil }.map(key))
@@ -548,10 +537,9 @@ struct ReelPanel: View {
 
     private static let rowHeight: CGFloat = 58
     private var payload: JSONValue { model.payload(step) }
-    private var clipsCatalog: [(name: String, duration: Double)] {
-        payload["clips"].array.compactMap { clip in clip["name"].string.map { ($0, clip["duration"].number ?? 0) } }
-    }
-    private var transitions: [String] { payload["transitions"].array.compactMap { $0.string }.nonEmpty ?? ["auto", "cut", "dissolve", "wipe"] }
+    private var data: ReelPayload { ReelPayload(payload) }
+    private var clipsCatalog: [(name: String, duration: Double)] { data.clipCatalog }
+    private var transitions: [String] { data.transitions }
 
     private func length(_ row: JSONRow) -> Double {
         if row.string("type") == "card" { return row.number("duration") ?? 0 }
@@ -562,7 +550,7 @@ struct ReelPanel: View {
     private var captionsEditable: Bool { if case .array = captionsValue { return false }; return true }
 
     var body: some View {
-        if payload["timeline"].array.isEmpty && rows.isEmpty {
+        if data.timeline.isEmpty && rows.isEmpty {
             PanelEmpty(symbol: "scissors", text: "The cut appears here: every clip with its in and out points, the cards between them, overlays on top and captions, editable before the build.")
         } else {
             VStack(alignment: .leading, spacing: 24) {
@@ -582,9 +570,9 @@ struct ReelPanel: View {
     private func seed() {
         guard seeded != payload else { return }
         seeded = payload
-        rows = payload["timeline"].array.map(JSONRow.init)
-        overlays = payload["overlays"].array.map(JSONRow.init)
-        captionsValue = payload["captions"]
+        rows = data.timeline.map(JSONRow.init)
+        overlays = data.overlays.map(JSONRow.init)
+        captionsValue = data.captions
         if case .object(let object) = captionsValue {
             if case .bool(let on) = object["on"] ?? .null { captionsOn = on } else { captionsOn = false }
             captionStyle = object["style"]?.string ?? "bold"
@@ -593,7 +581,7 @@ struct ReelPanel: View {
     }
 
     private func loadVideo() {
-        guard let url = model.fileURL(payload["video"].string) else { player = nil; return }
+        guard let url = model.fileURL(data.video) else { player = nil; return }
         if (player?.currentItem?.asset as? AVURLAsset)?.url != url { player = AVPlayer(url: url) }
     }
 
@@ -636,8 +624,8 @@ struct ReelPanel: View {
                 Spacer()
                 Text("\(rows.count) items · \(secondsText(total))").font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit()
             }
-            if !payload["cut"]["clips"].array.isEmpty {
-                CutTranscriptView(model: model, step: step, cut: payload["cut"], player: player)
+            if data.hasCut {
+                CutTranscriptView(model: model, step: step, cut: data.cut, player: player)
             }
             timelineStrip
             List {
@@ -812,10 +800,6 @@ struct ReelPanel: View {
     }
 }
 
-private extension Array {
-    var nonEmpty: Self? { isEmpty ? nil : self }
-}
-
 // MARK: - Concept
 
 struct ConceptPanel: View {
@@ -826,9 +810,10 @@ struct ConceptPanel: View {
     @State private var selected: String?
 
     private var payload: JSONValue { model.payload(step) }
-    private var options: [JSONValue] { payload["options"].array }
-    private var recommended: String? { payload["recommended"].identifier }
-    private var chosen: String? { payload["sent"]["value"].identifier }
+    private var data: StepPayload { StepPayload(payload) }
+    private var options: [JSONValue] { data.options }
+    private var recommended: String? { data.recommended }
+    private var chosen: String? { data.chosen }
     private var current: String? { selected ?? recommended ?? options.first?["id"].identifier }
 
     var body: some View {
@@ -911,17 +896,15 @@ struct ScenesPanel: View {
 
     private static let rowHeight: CGFloat = 104
     private var payload: JSONValue { model.payload(step) }
-    private var transitions: [String] {
-        payload["transitions"].array.compactMap { $0.string }.nonEmpty
-            ?? ["cut", "crossfade", "blur-crossfade", "push-slide LEFT", "push-slide UP", "zoom-through", "squeeze"]
-    }
-    private var defaultTransition: String { payload["transition_default"].string ?? "cut" }
-    private var narrated: Bool { if case .bool(let value) = payload["narrated"] { return value }; return true }
+    private var data: ScenesPayload { ScenesPayload(payload) }
+    private var transitions: [String] { data.transitions }
+    private var defaultTransition: String { data.transitionDefault }
+    private var narrated: Bool { data.narrated }
     private var total: Double { rows.reduce(0) { $0 + ($1.number("duration") ?? 0) } }
-    private var target: Double? { payload["target_s"].number }
+    private var target: Double? { data.targetSeconds }
 
     var body: some View {
-        if payload["scenes"].array.isEmpty && rows.isEmpty {
+        if data.scenes.isEmpty && rows.isEmpty {
             PanelEmpty(symbol: "list.number", text: "The scene list appears here: every scene's on-screen text, voiceover, length, transition and intensity, editable before anything is built.")
         } else {
             VStack(alignment: .leading, spacing: 14) {
@@ -971,7 +954,7 @@ struct ScenesPanel: View {
     private func seed() {
         guard seeded != payload else { return }
         seeded = payload
-        rows = payload["scenes"].array.enumerated().map { index, scene in
+        rows = data.scenes.enumerated().map { index, scene in
             var row = JSONRow(scene)
             if index > 0, row.string("transition_in").isEmpty { row.fields["transition_in"] = .string(defaultTransition) }
             return row

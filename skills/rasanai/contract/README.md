@@ -9,3 +9,5 @@ look screen, otherwise a panel.
 
 The five Swift tables disagreed on how `build`, `styleframes`, `keyframes` and `storyboard` are staged
 (and the browser called `animatic` "Animatic" where Studio says "Storyboard"); the list records the chosen values.
+
+What a step carries per run (its payload) and the `brief` in `director-job.json` are in `payloads.md`; `scripts/lib/payloads.mjs` shapes them.

@@ -4,7 +4,15 @@
   "steps": {
     "reel": {
       "question": "Check the cut",
-      "timeline": "reel/timeline.json",
+      "timeline": [
+        {
+          "type": "clip",
+          "clip": "intro.mov",
+          "in": 0,
+          "out": 3,
+          "transition_in": "auto"
+        }
+      ],
       "clips": [
         {
           "name": "intro.mov",
@@ -12,7 +20,9 @@
         }
       ],
       "status": "awaiting",
-      "updated": "2026-01-01T00:00:00.000Z"
+      "updated": "2026-01-01T00:00:00.000Z",
+      "overlays": [],
+      "edl": "reel/timeline.json"
     }
   },
   "updated": "2026-01-01T00:00:00.000Z",

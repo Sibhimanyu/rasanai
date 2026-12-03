@@ -16,11 +16,11 @@ struct StepPanel: View {
     @State private var slot = StepActionSlot()
 
     var body: some View {
-        let payload = model.payload(step)
+        let payload = StepPayload(model.payload(step))
         StageScaffold(model: model, step: step,
-                      question: payload["question"].string ?? Self.defaultQuestion(step),
-                      context: payload["context"].string,
-                      recommended: Self.recommendedTitle(payload),
+                      question: payload.question ?? Self.defaultQuestion(step),
+                      context: payload.context,
+                      recommended: payload.recommendedTitle,
                       maxWidth: Self.width(step)) {
             panelBody
                 .environment(slot)
@@ -76,16 +76,6 @@ struct StepPanel: View {
         }
     }
 
-    /// The title of the option Claude recommends, found in whichever list the payload carries.
-    static func recommendedTitle(_ payload: JSONValue) -> String? {
-        guard let id = payload["recommended"].identifier, !id.isEmpty else { return nil }
-        for key in ["options", "suggestions", "menu", "looks", "stories", "cells"] {
-            for item in payload[key].array where item["id"].identifier == id {
-                if let name = item["title"].string ?? item["label"].string ?? item["name"].string { return name }
-            }
-        }
-        return id
-    }
 }
 
 // MARK: - Primary action slot

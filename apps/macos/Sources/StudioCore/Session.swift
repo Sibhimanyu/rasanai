@@ -108,7 +108,7 @@ public struct SessionSnapshot: Sendable {
     public func step(_ name: String) -> JSONValue { raw["steps"][name] }
     public var workingMessage: String? { raw["working"]["msg"].string }
     public var latestActivity: String? { raw["activity"].array.last?["msg"].string }
-    public var aspect: String { step("brief")["fields"]["aspect"].string ?? "16:9" }
+    public var aspect: String { BriefPayload(step("brief")).aspect }
     public var aspectRatio: Double {
         let parts = aspect.split(separator: ":").compactMap { Double($0) }
         guard parts.count == 2, parts[0] > 0, parts[1] > 0 else { return 16 / 9 }
@@ -116,8 +116,8 @@ public struct SessionSnapshot: Sendable {
     }
     public var animatic: JSONValue { step("animatic") }
     public var final: JSONValue { step("render") != .null ? step("render") : step("final") }
-    public var finalVideo: String? { final["video"].string ?? final["videos"].array.last?.string }
-    public var audioFile: String? { animatic["audio"].string ?? animatic["music"]["file"].string }
+    public var finalVideo: String? { FinalPayload(final).playableVideo }
+    public var audioFile: String? { AnimaticPayload(animatic).audioPath }
     public var musicTitle: String { animatic["music"]["title"].string ?? "No music" }
     public var voiceName: String { animatic["voice"]["name"].string ?? "No narration" }
     public var scenes: [FilmScene] { scenes(for: stage) }
