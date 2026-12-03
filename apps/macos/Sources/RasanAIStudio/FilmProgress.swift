@@ -9,12 +9,14 @@ actor FilmProgressWorker {
     private var offset: UInt64 = 0
     private var lastScan = Date.distantPast
     private var sessionStamp: Date?
+    private var recordStamp: Date?
+    private var recordSeen = false
     private var smoother = EstimateSmoother()
     private var history: [FilmTimingRecord]?
     private var lastRecorded = ""
     private let timingStore = FilmTimingStore()
 
-    func reset() { engine = FilmProgressEngine(); offset = 0; lastScan = .distantPast; sessionStamp = nil; smoother = EstimateSmoother(); history = nil; lastRecorded = "" }
+    func reset() { engine = FilmProgressEngine(); offset = 0; lastScan = .distantPast; sessionStamp = nil; recordStamp = nil; recordSeen = false; smoother = EstimateSmoother(); history = nil; lastRecorded = "" }
 
     /// One live step: new log lines, the session, artifacts (every 2 s) and render output.
     func advance(run: URL, project: URL?, budget: ResearchBudget?, now: Date, running: Bool, wasRunning: Bool) -> FilmProgressSnapshot {
@@ -38,6 +40,15 @@ actor FilmProgressWorker {
         if modified != sessionStamp || running, let data = try? Data(contentsOf: sessionURL), let session = try? SessionSnapshot(data: data) {
             sessionStamp = modified
             engine.update(session: session, now: now)
+        }
+        // The engine's progress record, beside session.json: read when it changes (or has just appeared or gone).
+        let recordURL = ProgressRecord.fileURL(run: run)
+        let recordModified = (try? recordURL.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        if recordModified != recordStamp || (recordModified == nil) == recordSeen {
+            recordStamp = recordModified
+            let record = recordModified == nil ? nil : ProgressRecord.load(run: run)
+            recordSeen = record != nil
+            engine.update(record: record, now: now)
         }
         if now.timeIntervalSince(lastScan) >= 2 {
             lastScan = now

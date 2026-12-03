@@ -23,9 +23,9 @@ struct ThinBar: View {
 }
 
 extension CrewMember {
-    /// The crew character who presents this agent: its role first, else its description, else Rasan.
+    /// The crew character who presents this member (from its role), else Rasan.
     var character: CrewCharacter {
-        CrewCharacter(key: CrewRoles.character(forRole: role) ?? CrewRoles.character(forDescription: name)) ?? .ra
+        CrewCharacter(key: CrewRoles.character(forRole: role)) ?? .ra
     }
 }
 
@@ -37,7 +37,7 @@ enum NowCrewAvatar {
         // A helper whose role the cast does not know shows as Rasan (the default); it must not hide the phase's owner
         // (the critic during Check), so only helpers with a known character take the stage.
         let running = snapshot.crew.filter { $0.state == .running }
-            .filter { CrewRoles.character(forRole: $0.role) != nil || CrewRoles.character(forDescription: $0.name) != nil }
+            .filter { CrewRoles.character(forRole: $0.role) != nil }
             .map(\.character).filter { seen.insert($0).inserted }
         return running.first ?? CrewCharacter(key: CrewRoles.character(forPhase: snapshot.now.phase)) ?? .ra
     }

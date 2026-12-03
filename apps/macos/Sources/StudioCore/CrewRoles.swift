@@ -32,39 +32,6 @@ public enum CrewRoles {
         return nil
     }
 
-    /// The role a prompt names with its `crew/prompts/<role>[-<key>].md` path, e.g. "script-writer" from
-    /// "crew/prompts/script-writer-sure.md" (the key is appended with a hyphen). `nil` when it names none.
-    public static func role(fromPrompt prompt: String) -> String? {
-        let marker = "crew/prompts/"
-        var rest = prompt[...]
-        while let found = rest.range(of: marker) {
-            rest = rest[found.upperBound...]
-            let token = rest.prefix { $0.isLowercase || $0.isNumber || $0 == "-" }
-            if let role = rolesByLength.first(where: { token == $0 || token.hasPrefix($0 + "-") }) { return role }
-        }
-        return nil
-    }
-
-    /// The character for an Agent call's description ("Writing the Sure script"), when no role is known.
-    public static func character(forDescription description: String) -> String? {
-        let text = description.lowercased().trimmingCharacters(in: .whitespaces)
-        // Order matters: the specific phrases come before the verbs they share ("Writing ... paper edit" is Mala's, not Kavi's).
-        let rules: [(key: String, prefixes: [String], contains: [String])] = [
-            ("mala", ["finding the bites", "logging"], ["paper edit"]),
-            ("rasika", ["reviewing", "reading how the film was made"], []),
-            ("kavi", ["reading the thumbnail sheet", "editing the three scripts", "scoring the chosen script"], []),
-            ("laya", ["inventing the hero moves", "judging every move idea", "sketching", "scoring how the whole film moves",
-                      "checking every cut", "animating", "building"], []),
-            ("tara", ["reading the local project"], []),
-            ("chitra", ["designing", "making the film's pictures", "drawing", "judging every styleframe", "judging two films blind",
-                        "reading"], []),
-            ("kavi", ["writing the"], []),
-            ("tara", ["researching", "finding", "collecting", "studying", "merging the research"], []),
-        ]
-        for rule in rules where rule.prefixes.contains(where: text.hasPrefix) || rule.contains.contains(where: text.contains) { return rule.key }
-        return nil
-    }
-
     public static func character(forRoute route: StageRoute) -> String {
         switch route {
         case .working: "ra"
