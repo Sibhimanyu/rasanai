@@ -2,9 +2,10 @@
 
 Desktop releases are separate from RasanAI skill releases.
 
-## Unreleased
+## 0.34.0 (build 85) — 2026-12-03
 
 - The film's progress now reads the engine's progress record (`progress.json`) for the phase and the crew member at work, instead of guessing them from the director's transcript. Films made before the record show the phase of their current step and no crew detail.
+- **Bundles RasanAI 1.44.0.**
 
 ## 0.33.0 (build 84) — 2026-12-03
 
