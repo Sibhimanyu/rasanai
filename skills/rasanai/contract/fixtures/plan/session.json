@@ -1,0 +1,24 @@
+{
+  "title": "Atlas launch film",
+  "current": "plan",
+  "steps": {
+    "plan": {
+      "question": "Approve the plan",
+      "shape": "one take",
+      "stated": "30 s product film",
+      "agent": "claude",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the plan",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

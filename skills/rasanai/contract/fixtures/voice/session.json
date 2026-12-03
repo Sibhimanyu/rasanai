@@ -1,0 +1,31 @@
+{
+  "title": "Atlas launch film",
+  "current": "voice",
+  "steps": {
+    "voice": {
+      "question": "Pick the voice",
+      "options": [
+        {
+          "id": "v1",
+          "title": "Warm",
+          "mood": "calm",
+          "file": "voice/warm.wav",
+          "source": "local"
+        }
+      ],
+      "recommended": "v1",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the voice",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

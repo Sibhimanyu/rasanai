@@ -54,6 +54,7 @@ import crypto from "node:crypto";
 import os from "node:os";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { STEPS, STEP_LIST } from "./lib/steps.mjs";
 import { parseArgs, die, SKILL_DIR, STATE_DIR, GSAP_PATH } from "./lib/common.mjs";
 import { recordTaste } from "./memory.mjs";
 import { recordRating, recordSignal } from "./taste.mjs"; // taste memory: ratings after the final, and what the user does (picks, passes, more, notes, redos)
@@ -123,7 +124,8 @@ export const EXTERNAL_ACTIONS = 2;
 export const SOURCES = { console: "", chat: "", studio: "", squeak: "Squeak", "squeak-phone": "iPhone" };
 export const cleanSource = (v) => (typeof v === "string" && /^[a-z-]{2,20}$/.test(v) && Object.hasOwn(SOURCES, v) ? v : "console");
 const youOf = (action) => (SOURCES[action.source] ? `You (${SOURCES[action.source]})` : "You");
-export const STEPS = ["brief", "research", "brand", "route", "footage", "story", "direction", "films", "concept", "scenes", "look", "motion", "styleframes", "animatic", "reel", "transitions", "voice", "music", "keyframes", "storyboard", "plan", "build", "render", "final"];
+// the step list (contract/steps.json) is the one owner of what each step means; the order here is the console's order
+export { STEPS, STEP_LIST };
 
 // the Brief call's token budget, kept to the fields the page reads: {level: lean|standard|full, label, summary, fix_rounds, total, total_label, phases: [{phase, tokens, label}], levels: [{level, label, summary, fix_rounds, total, total_label}]}
 const BUDGET_LEVELS = ["lean", "standard", "full"];
@@ -1303,7 +1305,7 @@ function serve() {
     if (u.pathname === "/" || u.pathname === "/index.html") {
       if (u.searchParams.get("t") !== token && !hasCookie(req)) return send(403, "Open the console with the URL printed by `console.mjs serve` (it carries the session token).", "text/plain");
       // the tokened visit sets an HttpOnly session cookie; every other route requires it
-      return send(200, fs.readFileSync(UI, "utf8"), "text/html; charset=utf-8", { "set-cookie": `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/` });
+      return send(200, fs.readFileSync(UI, "utf8").replace("/*__RASANAI_STEPS__*/[]", () => JSON.stringify(STEP_LIST).replace(/</g, "\\u003c")), "text/html; charset=utf-8", { "set-cookie": `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/` });
     }
     if (!hasCookie(req)) return send(403, { error: "open the console URL first" });
     if (u.pathname === "/__rasanai/gsap.min.js") return send(200, fs.readFileSync(GSAP_PATH, "utf8"), "text/javascript");

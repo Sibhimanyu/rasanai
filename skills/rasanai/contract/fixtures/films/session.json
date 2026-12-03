@@ -1,0 +1,33 @@
+{
+  "title": "Atlas launch film",
+  "current": "films",
+  "steps": {
+    "films": {
+      "question": "Pick the film",
+      "films": [
+        {
+          "id": "f1",
+          "angle": "Sure",
+          "title": "Paper",
+          "logline": "Warm and calm",
+          "hook": "Start anywhere.",
+          "why": "Fits",
+          "preset": "paper"
+        }
+      ],
+      "recommended": "f1",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the film",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **One step list for the run contract.** `skills/rasanai/contract/steps.json` is now the single owner of what each Director's Console step means (stage, phase, label, crew, screen, whether it waits for the person); `console.mjs` and the browser console read it instead of their own copies, `contract/fixtures/` holds one example `session.json` per awaiting step for Studio to decode, and `scripts/contract-check.mjs` (in the PR checks) keeps them honest. New `GLOSSARY.md`.
+
 - **Sound chain and animatic fixes (film 2).** `sound.mjs master`/`mux` now measure the encoded AAC and lower the limiter until the true-peak target holds (two-pass linear loudnorm; was -0.7 / +0.6 dBTP); `mux` cuts a silent bed head to t=0 (unless `--preroll` or `music_arc.pre_roll`); flat-dynamics under 2.0 LU is only a warning on beds under 60 s. New `video.mjs animatic-payload --run <run> --video <draft.mp4> [--push]` builds the direct path's Animatic (draft video + beat thumbs + music chip). Animatic page: the draft plays in the frame, notes use the video's own currentTime, a note works anywhere in the frame at any time, and "Looks right, build it" stays above the Tell Claude bar.
 
 - **Music rings out under the end card; sfx-plan finds its scenes (film 2).** `music.mjs` edited takes no longer stop at `button_at` + a tail: the last bar is looped and faded over the last ~1.5 s so a 6 s end card is not dead air, unless `music_arc.end_card: "silence"` (or `ring_out: false`) asks for a quiet card, in which case `sound.mjs check` treats the silence as declared (also `--silent-card`) and `ring-out-ending` no longer fires on a take that rings out under an end card and fades; `sound.mjs sfx-plan --run` defaults `--scenes` to the run's `scenes.json` (docs fixed).

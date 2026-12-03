@@ -1,0 +1,38 @@
+{
+  "title": "Atlas launch film",
+  "current": "look",
+  "steps": {
+    "look": {
+      "question": "Pick the look",
+      "styles": [
+        {
+          "id": "l1",
+          "label": "Sure",
+          "name": "Paper",
+          "blend": "Warm paper and ink",
+          "why": "Fits a notes app",
+          "references": [],
+          "style": {
+            "id": "paper",
+            "name": "Paper",
+            "recipe": {}
+          }
+        }
+      ],
+      "recommended": "l1",
+      "hook": "Start anywhere.",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the look",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

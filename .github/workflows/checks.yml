@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - name: Syntax (every CLI and library script)
         run: for f in skills/rasanai/scripts/*.mjs skills/rasanai/scripts/lib/*.mjs; do node --check "$f" || exit 1; done
+      - name: Run contract (step list and shared fixtures)
+        run: node skills/rasanai/scripts/contract-check.mjs
       - name: Manifests parse
         run: node -e 'for (const f of [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]) JSON.parse(require("fs").readFileSync(f,"utf8"))'
 

@@ -1,0 +1,30 @@
+{
+  "title": "Atlas launch film",
+  "current": "concept",
+  "steps": {
+    "concept": {
+      "question": "Pick the story",
+      "options": [
+        {
+          "id": "c1",
+          "title": "Notes that follow you",
+          "logline": "One note, three devices.",
+          "beats": []
+        }
+      ],
+      "recommended": "c1",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the story",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

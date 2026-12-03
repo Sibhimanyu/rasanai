@@ -583,19 +583,13 @@
 <script>
 (function () {
   var TOKEN = new URLSearchParams(location.search).get("t") || window.__RASANAI_NATIVE_TOKEN || "";
-  var STEPS = [
-    ["brief", "Brief"], ["research", "Research"], ["brand", "Brand"], ["route", "Workflow"], ["footage", "Footage"], ["story", "Story"], ["direction", "Style"], ["films", "Films"], ["concept", "Story"], ["scenes", "Scenes"], ["look", "Look"], ["motion", "Motion"],
-    ["styleframes", "Style frames"], ["animatic", "Animatic"], ["reel", "Cut"], ["transitions", "Transitions"], ["voice", "Voice"], ["music", "Music"], ["keyframes", "Key poses"], ["storyboard", "Storyboard"],
-    ["plan", "Plan"], ["build", "Build"], ["render", "Final"], ["final", "Final"]
-  ];
+  // the step list (skills/rasanai/contract/steps.json), injected by console.mjs when it serves this page
+  var STEP_LIST = /*__RASANAI_STEPS__*/[];
+  var STEPS = STEP_LIST.map(function (s) { return [s.id, s.label]; });
   // the five states of the film page; every step belongs to one of them
-  var STATES = [
-    ["Brief", ["brief", "research", "brand", "route", "footage"]],
-    ["Story", ["story", "concept"]],
-    ["Look", ["look", "films", "direction", "styleframes", "motion", "transitions"]],
-    ["Animatic", ["animatic", "scenes", "storyboard", "keyframes", "voice", "music", "reel", "plan", "build"]],
-    ["Final", ["render", "final"]]
-  ];
+  var STATES = ["brief", "story", "look", "animatic", "final"].map(function (st) {
+    return [st.charAt(0).toUpperCase() + st.slice(1), STEP_LIST.filter(function (s) { return s.stage === st; }).map(function (s) { return s.id; })];
+  });
   var S = { steps: {} }, viewing = null, followCurrent = true, local = {}, online = false;
   var Q = new URLSearchParams(location.search), PINNED = Q.get("step");
 

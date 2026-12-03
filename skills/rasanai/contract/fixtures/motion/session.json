@@ -1,0 +1,32 @@
+{
+  "title": "Atlas launch film",
+  "current": "motion",
+  "steps": {
+    "motion": {
+      "question": "Pick the motion",
+      "tasting": "tasting/index.html",
+      "cells": [
+        {
+          "id": "m1",
+          "title": "Gentle"
+        }
+      ],
+      "adjectives": [
+        "calm"
+      ],
+      "recommended": "m1",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the motion",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

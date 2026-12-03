@@ -1,0 +1,32 @@
+{
+  "title": "Atlas launch film",
+  "current": "music",
+  "steps": {
+    "music": {
+      "question": "Pick the music",
+      "options": [
+        {
+          "id": "mu1",
+          "title": "Soft pulse",
+          "mood": "calm",
+          "duration": 30,
+          "file": "music/bed.wav",
+          "source": "local"
+        }
+      ],
+      "recommended": "mu1",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the music",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

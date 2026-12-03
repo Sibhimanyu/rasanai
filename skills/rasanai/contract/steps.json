@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "steps": [
+    {"id":"brief","stage":"brief","phase":"research","label":"Brief","crew":"tara","screen":"brief","awaits":true},
+    {"id":"research","stage":"brief","phase":"research","label":"Research","crew":"tara","screen":"panel","awaits":false},
+    {"id":"brand","stage":"brief","phase":"research","label":"Brand","crew":"chitra","screen":"panel","awaits":true},
+    {"id":"route","stage":"brief","phase":"research","label":"Workflow","crew":"tara","screen":"panel","awaits":true},
+    {"id":"footage","stage":"brief","phase":"research","label":"Footage","crew":"mala","screen":"panel","awaits":true},
+    {"id":"story","stage":"story","phase":"script","label":"Story","crew":"kavi","screen":"story","awaits":true},
+    {"id":"direction","stage":"look","phase":"look","label":"Style","crew":"chitra","screen":"look","awaits":true},
+    {"id":"films","stage":"look","phase":"look","label":"Films","crew":"chitra","screen":"look","awaits":true},
+    {"id":"concept","stage":"story","phase":"script","label":"Story","crew":"kavi","screen":"panel","awaits":true},
+    {"id":"scenes","stage":"animatic","phase":"plan","label":"Scenes","crew":"kavi","screen":"panel","awaits":true},
+    {"id":"look","stage":"look","phase":"look","label":"Look","crew":"chitra","screen":"look","awaits":true},
+    {"id":"motion","stage":"look","phase":"plan","label":"Motion","crew":"laya","screen":"panel","awaits":true},
+    {"id":"styleframes","stage":"look","phase":"plan","label":"Style frames","crew":"chitra","screen":"panel","awaits":true},
+    {"id":"animatic","stage":"animatic","phase":"animatic","label":"Storyboard","crew":"laya","screen":"animatic","awaits":true},
+    {"id":"reel","stage":"animatic","phase":"plan","label":"Cut","crew":"mala","screen":"panel","awaits":true},
+    {"id":"transitions","stage":"look","phase":"plan","label":"Transitions","crew":"laya","screen":"panel","awaits":true},
+    {"id":"voice","stage":"animatic","phase":"plan","label":"Voice","crew":"laya","screen":"panel","awaits":true},
+    {"id":"music","stage":"animatic","phase":"plan","label":"Music","crew":"laya","screen":"panel","awaits":true},
+    {"id":"keyframes","stage":"animatic","phase":"plan","label":"Key poses","crew":"chitra","screen":"panel","awaits":true},
+    {"id":"storyboard","stage":"animatic","phase":"plan","label":"Storyboard","crew":"chitra","screen":"panel","awaits":true},
+    {"id":"plan","stage":"animatic","phase":"plan","label":"Plan","crew":"kavi","screen":"panel","awaits":true},
+    {"id":"build","stage":"animatic","phase":"build","label":"Build","crew":"laya","screen":"build","awaits":false},
+    {"id":"render","stage":"final","phase":"render","label":"Final","crew":"rasika","screen":"final","awaits":true},
+    {"id":"final","stage":"final","phase":"render","label":"Final","crew":"rasika","screen":"final","awaits":true}
+  ]
+}
