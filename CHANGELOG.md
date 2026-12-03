@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.44.0 (2026-12-03): Studio reads real progress: the engine writes a progress record
 
 - **Progress record.** `crew.mjs` now writes `progress.json` in the run folder (beside `session.json`) after `plan`, each `brief` and each `check`: the phase and each member as planned, working, done, needs-work or not-needed, with start and finish times, so Studio can read progress instead of guessing it from the transcript. One derivation in `scripts/lib/progress.mjs` (shared with `crew.mjs status`), shape in `contract/progress.md`, fixture and `contract-check.mjs` check added.
 
