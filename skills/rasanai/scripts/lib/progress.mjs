@@ -31,9 +31,11 @@ export function derive(plan, rows, needed = () => true) {
   return { phases, extra, next, last };
 }
 
-function phaseState(members) {
+// A phase with no live members is done only once every earlier phase is done, so a later empty phase never reads done early.
+function phaseState(members, earlierDone) {
   const live = members.filter((m) => m.state !== "not-needed");
-  if (!live.length || live.every((m) => m.state === "done")) return "done";
+  if (!live.length) return earlierDone ? "done" : "planned";
+  if (live.every((m) => m.state === "done")) return "done";
   if (live.every((m) => m.state === "planned")) return "planned";
   return "working";
 }
@@ -44,7 +46,7 @@ export function buildRecord(plan, rows, needed, now = new Date()) {
   for (const ph of d.phases) {
     const ms = ph.members.map((m) => ({ role: m.role, key: m.key || null, phase: ph.phase, state: recordState(m.state), started: m.started, finished: m.finished }));
     members.push(...ms);
-    phases.push({ phase: ph.phase, state: phaseState(ms) });
+    phases.push({ phase: ph.phase, state: phaseState(ms, phases.every((p) => p.state === "done")) });
   }
   const cur = phases.find((p) => p.state === "working") || phases.find((p) => p.state === "planned") || phases[phases.length - 1] || null;
   return { version: 1, updated: now.toISOString(), phase: cur ? cur.phase : null, phases, members };
