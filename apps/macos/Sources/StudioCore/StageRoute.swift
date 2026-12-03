@@ -49,22 +49,19 @@ public enum StageRouter {
         // A decided call stays current until the director pushes the next one; meanwhile show what it is doing
         // (the decided call is still one click away in the step rail). Unlike the web console, which keeps it on screen.
         if !pinned, status == "done", !snapshot.isWaitingOnUser, step != "render", step != "final" { return .working }
-        switch step {
+        switch StepList.screen(of: step) {
         case "brief":
             return pinned || status == "awaiting" ? .brief : .working
         case "story":
             return busy ? .working : .story
         case "look":
-            if payload["styles"] != .null { return busy ? .working : .look }
-            return busy && status != "awaiting" ? .working : .panel("look")
-        case "films":
+            // `look` and `direction` only get the look screen once their payload carries the styles / films; before that a panel.
+            let key = step == "look" ? "styles" : step == "direction" ? "films" : nil
+            if let key, payload[key] == .null { return busy && status != "awaiting" ? .working : .panel(step) }
             return busy ? .working : .look
-        case "direction":
-            if payload["films"] != .null { return busy ? .working : .look }
-            return busy && status != "awaiting" ? .working : .panel("direction")
         case "animatic": return .animatic
         case "build": return .build
-        case "render", "final": return .final
+        case "final": return .final
         default:
             return busy && status != "awaiting" ? .working : .panel(step)
         }

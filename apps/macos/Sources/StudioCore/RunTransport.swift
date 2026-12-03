@@ -8,13 +8,11 @@ import Foundation
 ///
 /// The wire format is `skills/rasanai/references/console.md` ("Headless mode"). Nothing here opens a port.
 public enum RunProtocol {
-    /// Mirrors `STEPS` in `skills/rasanai/scripts/console.mjs` (a test keeps the two equal).
-    public static let steps = ["brief", "research", "brand", "route", "footage", "story", "direction", "films", "concept", "scenes", "look", "motion", "styleframes", "animatic", "reel", "transitions", "voice", "music", "keyframes", "storyboard", "plan", "build", "render", "final"]
     public static let maxActionBytes = 1_000_000
 
     /// The same check the server did on POST: a known step (or `*`) and a type of 2-20 lowercase letters and dashes.
     public static func validate(step: String, type: String) throws {
-        guard steps.contains(step) || step == "*" else { throw RunTransportError.unknownStep(step) }
+        guard StepList.shared.step(step) != nil || step == "*" else { throw RunTransportError.unknownStep(step) }
         guard type.range(of: "^[a-z-]{2,20}$", options: .regularExpression) != nil else { throw RunTransportError.badType(type) }
     }
 }

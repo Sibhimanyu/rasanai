@@ -2,6 +2,10 @@
 
 Desktop releases are separate from RasanAI skill releases.
 
+## Unreleased
+
+- Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (`contract/steps.json`), replacing the copies in Studio.
+
 ## 0.32.0 (build 83) — 2026-11-03
 
 - Launch films now prove every claim on screen, put their best craft on the opening, the peak and the end, give the reveal and the call to action a look nothing else in the film has, let the mood follow the story, and move with one consistent personality.

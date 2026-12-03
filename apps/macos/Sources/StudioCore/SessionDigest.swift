@@ -2,15 +2,8 @@ import Foundation
 
 /// The director's steps in console order, with the plain labels the console uses.
 public enum StepCatalog {
-    public static let order = ["brief", "research", "brand", "route", "footage", "story", "direction", "films", "concept", "scenes", "look",
-                               "motion", "styleframes", "animatic", "reel", "transitions", "voice", "music", "keyframes", "storyboard",
-                               "plan", "build", "render", "final"]
-    private static let labels = ["brief": "Brief", "research": "Research", "brand": "Brand", "route": "Workflow", "footage": "Footage",
-                                 "story": "Story", "direction": "Style", "films": "Films", "concept": "Story", "scenes": "Scenes",
-                                 "look": "Look", "motion": "Motion", "styleframes": "Style frames", "animatic": "Storyboard", "reel": "Cut",
-                                 "transitions": "Transitions", "voice": "Voice", "music": "Music", "keyframes": "Key poses",
-                                 "storyboard": "Storyboard", "plan": "Plan", "build": "Build", "render": "Final", "final": "Final"]
-    public static func label(_ step: String) -> String { labels[step] ?? step.capitalized }
+    public static var order: [String] { StepList.ids }
+    public static func label(_ step: String) -> String { StepList.label(of: step) ?? step.capitalized }
     public static func index(_ step: String) -> Int { order.firstIndex(of: step) ?? order.count }
 }
 

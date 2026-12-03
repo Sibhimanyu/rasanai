@@ -2,9 +2,6 @@ import Foundation
 
 /// The words Studio uses for "your move", in one place: the turn line, Home, the Dock badge and notifications all read it.
 public enum CallVocabulary {
-    /// Steps that are one of the person's calls (or its twin step names).
-    static let mainSteps: Set<String> = ["brief", "story", "concept", "look", "films", "animatic", "render", "final"]
-
     /// "pick a story", "approve the style frames"… for a step awaiting the person. `renderedPreview` tells the final's two
     /// moments apart: before there is anything to watch the call is to render it.
     public static func turnPhrase(step: String, hasPreview: Bool = true) -> String {
@@ -138,14 +135,16 @@ public enum NextNeeded {
     static let typicalMinutes: [String: Double] = ["brief": 3, "story": 8, "look": 10, "styleframes": 12, "animatic": 15, "final": 30]
 
     public static func call(forStep step: String) -> String? {
-        switch step {
-        case "brief", "route", "research", "brand", "footage": "brief"
-        case "story", "concept": "story"
-        case "look", "films", "direction", "motion", "transitions": "look"
-        case "styleframes": "styleframes"
-        case "animatic", "scenes", "storyboard", "keyframes", "voice", "music", "reel", "plan": "animatic"
-        case "build", "render", "final": "final"
-        default: nil
+        if step == "styleframes" { return "styleframes" }
+        // The build is the stretch before the final: the next call is watching the preview.
+        if StepList.phase(of: step) == "build" { return "final" }
+        switch StepList.stage(of: step) {
+        case "brief": return "brief"
+        case "story": return "story"
+        case "look": return "look"
+        case "animatic": return "animatic"
+        case "final": return "final"
+        default: return nil
         }
     }
 
