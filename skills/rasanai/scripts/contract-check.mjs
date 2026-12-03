@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { STEPS } from "./lib/steps.mjs";
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "contract");
 const errors = [];
@@ -30,14 +31,8 @@ for (const [i, s] of steps.entries()) {
   if (ids.has(s.id)) err(`${where}: duplicate id`);
   ids.add(s.id);
 }
-// console.mjs runs its CLI on import, so read its STEPS from the source: it must derive them from steps.json (same ids, same order by construction)
-// or, if someone writes a literal array again, that literal must equal the step list
-const src = fs.readFileSync(path.join(DIR, "..", "scripts", "console.mjs"), "utf8");
-const decl = src.match(/export const STEPS = ([^\n]*);/);
-const order = steps.map((s) => s && s.id);
-if (!decl) err("console.mjs: no `export const STEPS` found");
-else if (decl[1].startsWith("[")) { let lit = null; try { lit = JSON.parse(decl[1]); } catch { /* not JSON */ } if (JSON.stringify(lit) !== JSON.stringify(order)) err("console.mjs STEPS literal differs from steps.json (same ids, same order)"); }
-else if (!/^STEP_LIST\.map\(/.test(decl[1]) || !/STEP_LIST = JSON\.parse\(fs\.readFileSync\([^\n]*steps\.json/.test(src)) err("console.mjs STEPS must be derived from contract/steps.json");
+// the engine reads its step ids from the same module, so this is the order console.mjs uses
+if (JSON.stringify(STEPS) !== JSON.stringify(steps.map((s) => s && s.id))) err("lib/steps.mjs STEPS differ from steps.json");
 
 const fixtures = [];
 const fx = path.join(DIR, "fixtures");

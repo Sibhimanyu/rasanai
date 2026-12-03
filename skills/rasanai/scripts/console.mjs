@@ -54,6 +54,7 @@ import crypto from "node:crypto";
 import os from "node:os";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { STEPS, STEP_LIST } from "./lib/steps.mjs";
 import { parseArgs, die, SKILL_DIR, STATE_DIR, GSAP_PATH } from "./lib/common.mjs";
 import { recordTaste } from "./memory.mjs";
 import { recordRating, recordSignal } from "./taste.mjs"; // taste memory: ratings after the final, and what the user does (picks, passes, more, notes, redos)
@@ -124,8 +125,7 @@ export const SOURCES = { console: "", chat: "", studio: "", squeak: "Squeak", "s
 export const cleanSource = (v) => (typeof v === "string" && /^[a-z-]{2,20}$/.test(v) && Object.hasOwn(SOURCES, v) ? v : "console");
 const youOf = (action) => (SOURCES[action.source] ? `You (${SOURCES[action.source]})` : "You");
 // the step list (contract/steps.json) is the one owner of what each step means; the order here is the console's order
-export const STEP_LIST = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "contract", "steps.json"), "utf8")).steps;
-export const STEPS = STEP_LIST.map((s) => s.id);
+export { STEPS, STEP_LIST };
 
 // the Brief call's token budget, kept to the fields the page reads: {level: lean|standard|full, label, summary, fix_rounds, total, total_label, phases: [{phase, tokens, label}], levels: [{level, label, summary, fix_rounds, total, total_label}]}
 const BUDGET_LEVELS = ["lean", "standard", "full"];
