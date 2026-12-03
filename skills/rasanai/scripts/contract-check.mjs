@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STEPS } from "./lib/steps.mjs";
+import { shapePayload, briefSeedSession } from "./lib/payloads.mjs";
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "contract");
 const errors = [];
@@ -48,6 +49,21 @@ for (const name of fs.existsSync(fx) ? fs.readdirSync(fx).sort() : []) {
   if (!s) continue;
   if (typeof s !== "object" || Array.isArray(s) || typeof s.steps !== "object" || !s.steps) { err(`fixtures/${name}: session.json needs a steps object`); continue; }
   for (const id of [...Object.keys(s.steps), ...(s.current ? [s.current] : [])]) if (!ids.has(id)) err(`fixtures/${name}: unknown step id ${id}`);
+  for (const [id, p] of Object.entries(s.steps)) {
+    // every fixture payload is already in shaped form (the seeded brief is deliberately minimal, so it is only held to no warnings): shaping it changes nothing, says nothing, and doing it twice is the same as once
+    const r = shapePayload(id, p), r2 = shapePayload(id, r.payload);
+    if (r.warnings.length) err(`fixtures/${name}: ${id} payload is not in shaped form: ${r.warnings.join("; ")}`);
+    if (name !== "seeded" && JSON.stringify(r.payload) !== JSON.stringify(p)) err(`fixtures/${name}: ${id} payload changes when shaped (regenerate the fixture)`);
+    if (JSON.stringify(r2.payload) !== JSON.stringify(r.payload) || r2.warnings.length) err(`fixtures/${name}: shapePayload is not idempotent for ${id}`);
+  }
+  if (name === "seeded") {
+    // a session seeded from the director job's `brief`: exactly what briefSeedSession makes of fixtures/seeded/director-job.json
+    const job = readJSON(path.join(fx, name, "director-job.json"));
+    const stamp = s.updated;
+    if (job && JSON.stringify({ ...briefSeedSession(job.brief || {}, stamp), schema: 1 }) !== JSON.stringify(s)) err("fixtures/seeded: session.json is not what briefSeedSession makes of director-job.json");
+    if (!(s.steps.brief && s.steps.brief.status === "working" && s.current === "brief")) err("fixtures/seeded: brief must be working and current");
+    continue;
+  }
   if (name !== "new" && !(s.steps[name] && s.steps[name].status === "awaiting" && s.current === name)) err(`fixtures/${name}: must be a session where ${name} is awaiting and current`);
 }
 for (const s of steps) if (s && s.awaits && !fixtures.includes(s.id)) err(`awaiting step ${s.id} has no fixture`);

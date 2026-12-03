@@ -1,0 +1,37 @@
+{
+  "executable": "/usr/local/bin/claude",
+  "arguments": [
+    "-p",
+    "Make the film"
+  ],
+  "cwd": "/Users/example/Atlas",
+  "brief": {
+    "title": "Atlas",
+    "subject": "A launch film for Atlas, the notes app that follows you across devices",
+    "length_s": 30,
+    "aspect": "16:9",
+    "format": {
+      "tile": "launch",
+      "option": "feature-launch",
+      "scope": "universal"
+    },
+    "kind": "feature launch",
+    "brand": "Atlas",
+    "sound": {
+      "version": 1,
+      "revision": 1,
+      "source": "user",
+      "choices": {
+        "voiceover": "yes",
+        "pace": "steady",
+        "feeling": "warm",
+        "effects": "light",
+        "music_source": "library"
+      },
+      "explicit": [
+        "voiceover"
+      ]
+    },
+    "narration": true
+  }
+}
