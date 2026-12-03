@@ -6,6 +6,16 @@
     <description>Signed community beta updates for RasanAI Studio on Apple Silicon.</description>
     <language>en</language>
     <item>
+      <title>RasanAI Studio 0.33.0 beta 1</title>
+      <pubDate>Thu, 03 Dec 2026 12:12:01 GMT</pubDate>
+      <description><![CDATA[<ul><li>Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (<code>contract/steps.json</code>), replacing the copies in Studio.</li><li>Every step screen now reads its payload through one decoder (<code>StepPayloads.swift</code>) that mirrors the engine's defaults, and Studio no longer writes <code>session.json</code>: the brief goes into <code>director-job.json</code> and the engine seeds the session from it. Nothing changes on screen.</li></ul>]]></description>
+      <sparkle:version>84</sparkle:version>
+      <sparkle:shortVersionString>0.33.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <enclosure url="https://github.com/Sibhimanyu/rasanai/releases/download/studio-v0.33.0-beta.1/RasanAI-Studio-0.33.0.dmg" sparkle:edSignature="h4B4+4FBZVL0mnCtXxwmxB4hArtWInrF03mlV0Cwk/ETPe5BALG95koRN/C5pRu+ct8nXloyvfpLuy86aCOUDQ==" length="99623193" type="application/octet-stream" />
+    </item>
+    <item>
       <title>RasanAI Studio 0.32.0 beta 1</title>
       <pubDate>Tue, 03 Nov 2026 12:50:36 GMT</pubDate>
       <description><![CDATA[<ul><li>Launch films now prove every claim on screen, put their best craft on the opening, the peak and the end, give the reveal and the call to action a look nothing else in the film has, let the mood follow the story, and move with one consistent personality.</li><li>Problems are handled by chatting with Rasan. A tool the film needs, a blocked command, a stall, a loop or a stopped director is now one incident worked out from real state on every tick; Rasan raises it in the chat himself, and the popups and banners are only doorways ("Talk to Rasan", "Later") that close on their own when the problem is over. The status pill and chat header show the problem ("Needs kokoro-onnx"), and each chat message about it carries an open / fixing / fixed chip.</li><li>Tool needs are checked by kind: a program on the director's PATH, a Python package by importing it with the director's <code>python3</code> (kokoro-onnx now works end to end, and is never offered through Homebrew), an npm package through the director's node, an app in Applications. After your yes in the chat, Studio installs a Python package with <code>pip install --user</code> and streams the output into the chat.</li><li>Rasan acts and reports: new chat actions check a tool, install it, carry on without it, answer the director's question and recheck a problem, and what they really did goes back to Rasan for a short follow-up (three rounds at most). Restart, pause, install and carry-on-without need your yes in the conversation.</li><li>The canned status replies and the quick-action buttons in the chat are gone; Rasan's words are always his own, with a plain fallback labelled "Couldn't reach my thinking just now" if the model can't be reached.</li></ul>]]></description>
