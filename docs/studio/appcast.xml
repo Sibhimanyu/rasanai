@@ -6,6 +6,16 @@
     <description>Signed community beta updates for RasanAI Studio on Apple Silicon.</description>
     <language>en</language>
     <item>
+      <title>RasanAI Studio 0.34.0 beta 1</title>
+      <pubDate>Thu, 03 Dec 2026 12:53:12 GMT</pubDate>
+      <description><![CDATA[<ul><li>The film's progress now reads the engine's progress record (<code>progress.json</code>) for the phase and the crew member at work, instead of guessing them from the director's transcript. Films made before the record show the phase of their current step and no crew detail.</li></ul>]]></description>
+      <sparkle:version>85</sparkle:version>
+      <sparkle:shortVersionString>0.34.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <enclosure url="https://github.com/Sibhimanyu/rasanai/releases/download/studio-v0.34.0-beta.1/RasanAI-Studio-0.34.0.dmg" sparkle:edSignature="fSQuYLomUkqg9nnWA4TDBUkq5gmOhRX0BFj13xGggDovumF1NKUp/NBuuOnKOYBf59r4Q1Z1cnGWMhpcahu5Ag==" length="99691084" type="application/octet-stream" />
+    </item>
+    <item>
       <title>RasanAI Studio 0.33.0 beta 1</title>
       <pubDate>Thu, 03 Dec 2026 12:12:01 GMT</pubDate>
       <description><![CDATA[<ul><li>Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (<code>contract/steps.json</code>), replacing the copies in Studio.</li><li>Every step screen now reads its payload through one decoder (<code>StepPayloads.swift</code>) that mirrors the engine's defaults, and Studio no longer writes <code>session.json</code>: the brief goes into <code>director-job.json</code> and the engine seeds the session from it. Nothing changes on screen.</li></ul>]]></description>
