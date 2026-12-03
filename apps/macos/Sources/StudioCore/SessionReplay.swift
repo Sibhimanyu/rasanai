@@ -18,7 +18,7 @@ public enum SessionReplay {
         var answers: [Date] = lines.filter { $0.2 == "you" }.map { $0.0 }
         answers.sort()
         for (t, message, _, _) in lines {
-            if let (step, kind) = FilmProgressEngine.stepMention(message), kind == .pushed { pushes[step, default: []].append(t) }
+            if let step = pushedStep(message) { pushes[step, default: []].append(t) }
         }
 
         var steps: [String: JSONValue] = [:]
@@ -72,6 +72,22 @@ public enum SessionReplay {
     }
     public static func lastEvent(of session: SessionSnapshot) -> Date? {
         session.raw["activity"].array.compactMap { $0["t"].string.flatMap(DirectorTelemetry.parseDate) }.max()
+    }
+
+    /// "Ready for you: the story" -> "story": the step the console pushed, for rebuilding what the session showed at an earlier moment.
+    static func pushedStep(_ message: String) -> String? {
+        let lower = message.lowercased()
+        guard lower.hasPrefix("ready for you:") else { return nil }
+        var word = lower.dropFirst("ready for you:".count).trimmingCharacters(in: .whitespaces)
+        if word.hasPrefix("the ") { word.removeFirst(4) }
+        let candidate = word.prefix { $0.isLetter || $0 == "-" || $0 == " " }.trimmingCharacters(in: .whitespaces)
+        let flat = candidate.replacingOccurrences(of: " ", with: "")
+        for name in StepCatalog.order where name == flat || StepCatalog.label(name).lowercased() == candidate { return name }
+        // "story" may carry trailing words ("the story step"); try the first word.
+        if let first = candidate.split(separator: " ").first {
+            for name in StepCatalog.order where name == String(first) || StepCatalog.label(name).lowercased() == String(first) { return name }
+        }
+        return nil
     }
 
     static func buildStep(_ value: JSONValue, finalUpdated: Date?, time: Date, projectRoot: URL?) -> JSONValue {

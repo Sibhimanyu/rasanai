@@ -1,10 +1,12 @@
 import Foundation
+import os
 
 /// The pure engine behind Film progress. Feed it what the director wrote (director.log lines), what the console
 /// shows (session.json) and what the project folder holds (artifacts); read a `FilmProgressSnapshot` back.
 /// It owns no timers and no I/O, so tests and the DEBUG replay drive it with a simulated clock.
 ///
-/// The phase rules are in `ProgressPhaseMapper`. Render progress is in `RenderOutputParser`.
+/// The phase and the crew member at work come from the engine's progress record (`ProgressRecord`), never from the transcript;
+/// a film with no record shows the phase of the session's current step. The step mapping is in `ProgressPhaseMapper`. Render progress is in `RenderOutputParser`.
 public struct FilmProgressEngine: Sendable {
     public var budget: ResearchBudget?
 
@@ -13,7 +15,6 @@ public struct FilmProgressEngine: Sendable {
     struct Evidence: Sendable {
         var time: Date
         var phase: ProgressPhase
-        var requires: ProgressPhase?
     }
     struct TokenSample: Sendable {
         var time: Date
@@ -60,7 +61,6 @@ public struct FilmProgressEngine: Sendable {
     var lastModels: [String: TokenTotals] = [:]
     var taskTokens: [String: Int] = [:]
     var tokenSamples: [TokenSample] = []
-    var logEvidence: [Evidence] = []
     var sources: [ResearchSource] = []
     var crew: [String: CrewMember] = [:]
     var crewOrder: [String] = []
@@ -83,7 +83,14 @@ public struct FilmProgressEngine: Sendable {
     /// `session.downgrades`: the fallbacks the director recorded, verbatim, so a "Working without" line can show its full fields.
     var downgradeRecords: [DowngradeRecord] = []
     var steps: [String: StepFact] = [:]
+    /// The phase each session step belongs to, at the step's update time: the fallback timeline for a film with no progress record.
     var sessionEvidence: [Evidence] = []
+    /// `progress.json`, when the film has one, and the last Studio phase its top-level phase mapped to (kept when a new name is unknown).
+    var record: ProgressRecord?
+    var recordPhase: ProgressPhase?
+    var loggedUnknownPhases: Set<String> = []
+    /// The newest `task_progress` line from any transcript helper (real data from the director's log; helpers are not mapped to roles).
+    var latestHelperAction: (time: Date, text: String)?
     var currentStep = "brief"
     var waitingOnUser = false
     var askQuestion: String?
@@ -110,6 +117,8 @@ public struct FilmProgressEngine: Sendable {
     var finalVideoPath: String?
     var posterPath: String?
     var artifacts = FilmArtifacts()
+
+    private static let log = Logger(subsystem: "app.rasanai.studio", category: "FilmProgress")
 
     public init(budget: ResearchBudget? = nil) { self.budget = budget }
 
@@ -214,26 +223,18 @@ public struct FilmProgressEngine: Sendable {
             note(id: id, time: time, kind: .source, title: "Searched \(DirectorSnip.clip(query, 80))", crewID: parent)
         case "Agent", "Task":
             let description = string("description").isEmpty ? "A helper" : string("description")
+            // A helper the transcript shows: it names sources and fills the activity feed, but never sets the phase.
             if crew[id] == nil {
-                // The prompt names the real role (crew/prompts/<role>.md); subagent_type is usually just "general-purpose".
-                crew[id] = CrewMember(id: id, name: description, role: CrewRoles.role(fromPrompt: string("prompt")) ?? input["subagent_type"] as? String, phase: .research, startedAt: time)
+                crew[id] = CrewMember(id: id, name: description, phase: .research, startedAt: time)
                 crewOrder.append(id)
-            }
-            if let verdict = ProgressPhaseMapper.verdict(forAgent: description) {
-                logEvidence.append(Evidence(time: time, phase: verdict.phase, requires: verdict.requires))
-                if verdict.phase == .research { researchStartedAt = researchStartedAt ?? time }
             }
         case "Bash":
             let command = string("command")
             let description = string("description")
-            if let render = ProgressPhaseMapper.verdict(forRenderCommand: command) {
+            if let kind = ProgressPhaseMapper.renderKind(ofCommand: command) {
                 pending[id] = ToolCall(name: name, description: description, command: command, time: time, parent: parent)
-                logEvidence.append(Evidence(time: time, phase: render.verdict.phase, requires: render.verdict.requires))
                 let output = Self.outputName(in: command)
-                renders.append(RenderRun(id: id, kind: render.kind, command: command, outputName: output, startedAt: time))
-            }
-            if let step = Self.consolePush(command), let phase = ProgressPhaseMapper.phase(forStep: step) {
-                logEvidence.append(Evidence(time: time, phase: phase, requires: nil))
+                renders.append(RenderRun(id: id, kind: kind, command: command, outputName: output, startedAt: time))
             }
             let text = description.isEmpty ? (command.split(whereSeparator: \.isNewline).first.map(String.init) ?? "Ran a command") : description
             if parent == nil { note(id: id, time: time, kind: .command, title: DirectorSnip.clip(text, 110), crewID: nil, recent: true) }
@@ -291,16 +292,19 @@ public struct FilmProgressEngine: Sendable {
             if object["task_type"] as? String == "local_agent" {
                 if object["is_backgrounded"] as? Bool == true { backgroundTasks.insert(toolID) } else { foregroundCrew.insert(toolID) }
                 let description = object["description"] as? String ?? crew[toolID]?.name ?? "A helper"
-                if var member = crew[toolID] { member.name = description; if CrewRoles.character(forRole: member.role) == nil { member.role = object["subagent_type"] as? String ?? member.role }; crew[toolID] = member }
+                if var member = crew[toolID] { member.name = description; crew[toolID] = member }
                 else {
-                    crew[toolID] = CrewMember(id: toolID, name: description, role: object["subagent_type"] as? String, phase: .research, startedAt: time)
+                    crew[toolID] = CrewMember(id: toolID, name: description, phase: .research, startedAt: time)
                     crewOrder.append(toolID)
                 }
             }
         case "task_progress":
             noteHelperUsage(object, time)
             guard let toolID = object["tool_use_id"] as? String, crew[toolID] != nil else { return }
-            if let action = object["description"] as? String { crew[toolID]?.lastAction = DirectorSnip.clip(action, 100) }
+            if let action = object["description"] as? String {
+                crew[toolID]?.lastAction = DirectorSnip.clip(action, 100)
+                latestHelperAction = (time, DirectorSnip.clip(action, 100))
+            }
         case "task_notification":
             touch(time)
             noteHelperUsage(object, time)
@@ -415,8 +419,8 @@ public struct FilmProgressEngine: Sendable {
             let updated = payload["updated"].string.flatMap(DirectorTelemetry.parseDate)
             facts[name] = StepFact(status: status, updated: updated, decision: payload["decision"].string)
             guard let updated else { continue }
-            if let phase = ProgressPhaseMapper.phase(forStep: name) { evidence.append(Evidence(time: updated, phase: phase, requires: nil)) }
-            if status == "done", let next = ProgressPhaseMapper.phaseStarted(whenDone: name) { evidence.append(Evidence(time: updated, phase: next, requires: nil)) }
+            if let phase = ProgressPhaseMapper.phase(forStep: name) { evidence.append(Evidence(time: updated, phase: phase)) }
+            if status == "done", let next = ProgressPhaseMapper.phaseStarted(whenDone: name) { evidence.append(Evidence(time: updated, phase: next)) }
         }
         steps = facts
 
@@ -426,12 +430,6 @@ public struct FilmProgressEngine: Sendable {
             let level = entry["level"].string ?? "info"
             if level == "sys" { continue }
             lines.append(SessionLine(time: time, message: message, level: level))
-            if let (step, kind) = Self.stepMention(message) {
-                if let phase = ProgressPhaseMapper.phase(forStep: step) { evidence.append(Evidence(time: time, phase: phase, requires: nil)) }
-                if kind == .done, let next = ProgressPhaseMapper.phaseStarted(whenDone: step) { evidence.append(Evidence(time: time, phase: next, requires: nil)) }
-            } else if let verdict = ProgressPhaseMapper.verdict(forActivity: message) {
-                evidence.append(Evidence(time: time, phase: verdict.phase, requires: verdict.requires))
-            }
         }
         sessionLines = lines
         downgradeRecords = session.raw["downgrades"].array.compactMap { row in
@@ -472,6 +470,17 @@ public struct FilmProgressEngine: Sendable {
         if renderStep?.status == "done", let updated = renderStep?.updated { finishedAt = updated } else { finishedAt = nil }
     }
 
+    /// The progress record, whenever it changes (nil: the film has none, or it was removed). A phase name the mapping does not know keeps the
+    /// last known phase and is logged once.
+    public mutating func update(record: ProgressRecord?, now: Date) {
+        self.record = record
+        guard let record else { recordPhase = nil; return }
+        for name in record.unknownPhaseNames where loggedUnknownPhases.insert(name).inserted {
+            Self.log.error("progress.json: phase \(name, privacy: .public) is not in the Studio phase mapping; keeping the last known phase")
+        }
+        if let name = record.phase, let phase = ProgressRecord.studioPhase(forName: name) { recordPhase = phase }
+    }
+
     /// The project folder scan (`FilmArtifactScanner`).
     public mutating func update(artifacts: FilmArtifacts, now: Date) { self.artifacts = artifacts }
 
@@ -504,28 +513,6 @@ public struct FilmProgressEngine: Sendable {
         }
     }
 
-    /// "Ready for you: the story" / "Decided the look: ..." / "Done: the render" -> (step, kind).
-    enum MentionKind { case pushed, done }
-    static func stepMention(_ message: String) -> (String, MentionKind)? {
-        let lower = message.lowercased()
-        func step(from rest: Substring) -> String? {
-            var word = rest.trimmingCharacters(in: .whitespaces)
-            if word.hasPrefix("the ") { word.removeFirst(4) }
-            let candidate = word.prefix { $0.isLetter || $0 == "-" || $0 == " " }.trimmingCharacters(in: .whitespaces)
-            let flat = candidate.replacingOccurrences(of: " ", with: "")
-            for name in StepCatalog.order where name == flat || StepCatalog.label(name).lowercased() == candidate { return name }
-            // "story" may carry trailing words ("the story step"); try the first word.
-            if let first = candidate.split(separator: " ").first {
-                for name in StepCatalog.order where name == String(first) || StepCatalog.label(name).lowercased() == String(first) { return name }
-            }
-            return nil
-        }
-        if lower.hasPrefix("ready for you:"), let name = step(from: lower.dropFirst("ready for you:".count)) { return (name, .pushed) }
-        if lower.hasPrefix("decided "), let name = step(from: lower.dropFirst("decided ".count)) { return (name, .done) }
-        if lower.hasPrefix("done:"), let name = step(from: lower.dropFirst("done:".count)) { return (name, .done) }
-        return nil
-    }
-
     static func describe(url: String) -> (host: String, display: String) {
         guard let parsed = URL(string: url), var host = parsed.host else { return (url, DirectorSnip.clip(url, 70)) }
         if host.hasPrefix("www.") { host.removeFirst(4) }
@@ -541,13 +528,6 @@ public struct FilmProgressEngine: Sendable {
             if let index = words.firstIndex(of: flag), words.indices.contains(index + 1) { return (words[index + 1] as NSString).lastPathComponent }
         }
         return nil
-    }
-
-    static func consolePush(_ command: String) -> String? {
-        guard command.contains("console.mjs"), let range = command.range(of: "console.mjs") else { return nil }
-        let words = command[range.upperBound...].split(whereSeparator: \.isWhitespace).map(String.init)
-        guard words.first == "push", let index = words.firstIndex(of: "--step"), words.indices.contains(index + 1) else { return nil }
-        return words[index + 1].trimmingCharacters(in: CharacterSet(charactersIn: "'\""))
     }
 
     static func backgroundOutputPath(_ text: String) -> String? {

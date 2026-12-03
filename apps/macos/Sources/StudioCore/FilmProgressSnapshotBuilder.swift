@@ -14,17 +14,54 @@ extension FilmProgressEngine {
         }
     }
 
+    /// The film's phases over time. With a progress record: the record's phase is the frontier and a phase starts when its first member was briefed.
+    /// Without one (a film made before the record): the phase of the session's current step, from the step list.
     func timeline() -> Timeline {
-        var evidence = logEvidence + sessionEvidence
+        if let record, let frontier = recordPhase { return recordTimeline(record, frontier: frontier) }
+        return stepTimeline()
+    }
+
+    private func recordTimeline(_ record: ProgressRecord, frontier recorded: ProgressPhase) -> Timeline {
+        var line = Timeline()
+        var memberStarts: [ProgressPhase: Date] = [:]
+        for member in record.members {
+            guard let started = member.started, let phase = ProgressRecord.studioPhase(forName: member.phase) else { continue }
+            memberStarts[phase] = min(memberStarts[phase] ?? started, started)
+        }
+        guard let first = ([firstEventAt] + memberStarts.values.map { Optional($0) } + [record.updated]).compactMap({ $0 }).min() else { return line }
+        // A finished film is in Render, whatever the last member's phase was.
+        let frontier = finishedAt != nil ? max(recorded, .render) : recorded
+        line.frontier = frontier
+        line.starts[.research] = first
+        var previous = first
+        for phase in ProgressPhase.allCases where phase > .research && phase <= frontier {
+            if let start = memberStarts[phase] ?? (phase == frontier ? (finishedAt != nil && recorded < .render ? finishedAt : record.updated) : nil) {
+                previous = max(start, previous)
+                line.starts[phase] = previous
+            }
+        }
+        return line
+    }
+
+    private func stepTimeline() -> Timeline {
+        var evidence = sessionEvidence
         evidence.sort { ($0.time, $0.phase) < ($1.time, $1.phase) }
         var line = Timeline()
-        let first = [firstEventAt, evidence.first?.time].compactMap { $0 }.min()
-        guard let first else { return line }
+        guard let first = [firstEventAt, evidence.first?.time].compactMap({ $0 }).min() else { return line }
         line.starts[.research] = first
         for item in evidence where item.phase > line.frontier {
-            if let required = item.requires, line.frontier < required { continue }
             line.starts[item.phase] = max(item.time, line.starts[line.frontier] ?? item.time)
             line.frontier = item.phase
+        }
+        // The current step names the phase, and nothing later has begun.
+        let target: ProgressPhase? = finishedAt != nil ? .render : ProgressPhaseMapper.phase(forStep: currentStep)
+        if let target {
+            line.frontier = target
+            line.starts = line.starts.filter { $0.key <= target }
+            if line.starts[target] == nil {
+                let stepTime = steps[currentStep]?.updated ?? finishedAt ?? first
+                line.starts[target] = max(stepTime, line.starts.values.max() ?? first)
+            }
         }
         return line
     }
@@ -130,12 +167,11 @@ extension FilmProgressEngine {
         s.research = research
 
         // Crew, newest first, with the phase each joined in.
-        s.crew = crewOrder.compactMap { crew[$0] }.map { member in
-            var m = member
-            m.phase = line.phase(at: member.startedAt)
-            if stoppedAt != nil, m.state == .running { m.state = .failed }
-            return m
-        }.sorted { $0.startedAt > $1.startedAt }
+        s.crew = recordCrew(line: line)
+        if stoppedAt == nil {
+            let running = crew.values.filter { $0.state == .running }
+            s.helperAction = running.count == 1 ? running[0].lastAction : (running.count > 1 ? latestHelperAction?.text : nil)
+        }
 
         // Plan, Build, Check, Render details.
         s.keyframes = artifacts.keyframes
@@ -157,6 +193,25 @@ extension FilmProgressEngine {
         s.now = nowLine(&s, now: now)
         applyEstimates(&s, now: now, idleWindows: idle)
         return s
+    }
+
+    /// The crew members the record shows at work or finished (planned and not-needed ones are not yet crew), newest first. None without a record.
+    func recordCrew(line: Timeline) -> [CrewMember] {
+        guard let record else { return [] }
+        let fallback = record.updated ?? firstEventAt ?? Date.distantPast
+        return record.members.compactMap { member -> CrewMember? in
+            let state: CrewMember.State
+            switch member.state {
+            case .working: state = stoppedAt != nil ? .failed : .running
+            case .done: state = .done
+            case .needsWork: state = .failed
+            case .planned, .notNeeded: return nil
+            }
+            let started = member.started ?? fallback
+            return CrewMember(id: member.id, name: member.title, role: member.role,
+                              phase: ProgressRecord.studioPhase(forName: member.phase) ?? line.phase(at: started),
+                              state: state, startedAt: started, endedAt: member.finished)
+        }.sorted { ($0.startedAt, $0.id) > ($1.startedAt, $1.id) }
     }
 
     // MARK: Cost and tokens per phase
@@ -306,11 +361,24 @@ extension FilmProgressEngine {
             }
             items.append(ProgressActivity(id: "session-\(index)", time: entry.time, phase: line.phase(at: entry.time), kind: kind, title: entry.message))
         }
-        for id in crewOrder {
-            guard let member = crew[id] else { continue }
-            items.append(ProgressActivity(id: "crew-start-\(id)", time: member.startedAt, phase: line.phase(at: member.startedAt), kind: .crew, title: "Started: \(member.name)"))
-            if let end = member.endedAt, member.state == .done {
-                items.append(ProgressActivity(id: "crew-end-\(id)", time: end, phase: line.phase(at: end), kind: .crew, title: "Finished: \(member.name)"))
+        if let record {
+            // The engine's own start and finish for each crew member.
+            for member in record.members {
+                if let started = member.started {
+                    items.append(ProgressActivity(id: "member-start-\(member.id)", time: started, phase: line.phase(at: started), kind: .crew, title: "Started: \(member.title)"))
+                }
+                if let end = member.finished, member.state == .done {
+                    items.append(ProgressActivity(id: "member-end-\(member.id)", time: end, phase: line.phase(at: end), kind: .crew, title: "Finished: \(member.title)"))
+                }
+            }
+        } else {
+            // A film with no record: the helpers the transcript shows (they never set the phase).
+            for id in crewOrder {
+                guard let member = crew[id] else { continue }
+                items.append(ProgressActivity(id: "crew-start-\(id)", time: member.startedAt, phase: line.phase(at: member.startedAt), kind: .crew, title: "Started: \(member.name)"))
+                if let end = member.endedAt, member.state == .done {
+                    items.append(ProgressActivity(id: "crew-end-\(id)", time: end, phase: line.phase(at: end), kind: .crew, title: "Finished: \(member.name)"))
+                }
             }
         }
         for run in renders {
@@ -336,10 +404,11 @@ extension FilmProgressEngine {
             let text = askQuestion.map { "Waiting for you: \($0)" } ?? "Waiting for you: \(waitingLabel())"
             return NowLine(phase: phase, kind: .waiting, text: text, since: sessionLines.last { $0.level == "ask" }?.time)
         }
-        let runningCrew = s.crew(in: phase, running: true)
-        // Lines name the crew character doing the work ("Kavi · Writing the Bold script"), as the progress rows do.
+        // The members the record says are working now (none without a record).
+        let runningCrew = s.crew.filter { $0.state == .running }
+        // Lines name the crew character doing the work ("Kavi · Script writer (Bold)"), as the progress rows do.
         let credited = { (m: CrewMember) -> String in
-            guard let key = CrewRoles.character(forRole: m.role) ?? CrewRoles.character(forDescription: m.name) else { return m.name }
+            guard let key = CrewRoles.character(forRole: m.role) else { return m.name }
             return "\(key.prefix(1).uppercased() + key.dropFirst()) · \(m.name)"
         }
         let crewDetail: String? = runningCrew.isEmpty ? nil : (runningCrew.count == 1 ? credited(runningCrew[0]) : "\(runningCrew.count) at work: " + runningCrew.prefix(2).map(credited).joined(separator: "; "))
@@ -353,7 +422,7 @@ extension FilmProgressEngine {
                                detail: crewDetail, since: source.time)
             }
         case .plan:
-            if let expected = s.keyframesExpected, expected > 0, runningCrew.contains(where: { $0.name.lowercased().contains("key frame") }) {
+            if let expected = s.keyframesExpected, expected > 0, runningCrew.contains(where: { $0.role?.contains("frame") == true }) {
                 // The same slot the Plan card pulses: the first scene slot with no key frame yet.
                 let drawn = s.keyframes.filter { $0.kind == .keyframe }
                 let taken = Set(drawn.compactMap(\.sceneID))

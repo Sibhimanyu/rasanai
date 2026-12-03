@@ -2,6 +2,10 @@
 
 Desktop releases are separate from RasanAI skill releases.
 
+## Unreleased
+
+- The film's progress now reads the engine's progress record (`progress.json`) for the phase and the crew member at work, instead of guessing them from the director's transcript. Films made before the record show the phase of their current step and no crew detail.
+
 ## 0.33.0 (build 84) — 2026-12-03
 
 - Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (`contract/steps.json`), replacing the copies in Studio.
