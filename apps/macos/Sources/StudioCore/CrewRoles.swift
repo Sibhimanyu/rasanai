@@ -79,8 +79,12 @@ public enum CrewRoles {
 
     /// The character for a step name (the keys of the session's `steps`), "ra" for the ones nobody owns.
     public static func character(forStep step: String) -> String {
-        StepList.crew(of: step.lowercased()) ?? "ra"
+        let name = step.lowercased()
+        return StepList.crew(of: name) ?? panelOnly[name] ?? "ra"
     }
+
+    /// Panels that are not steps in the list.
+    private static let panelOnly = ["local": "tara", "review": "rasika"]
 
     public static func character(forPhase phase: ProgressPhase) -> String {
         switch phase {

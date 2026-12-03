@@ -13,6 +13,7 @@ public enum LogicalStage: String, Codable, CaseIterable, Sendable {
     /// Tolerant mapping of a console step name, through the step list's `stage`. Unknown -> nil. `preview` is a retired alias of the animatic.
     public static func from(legacyStep step: String) -> LogicalStage? {
         let name = step.lowercased()
+        if StepList.phase(of: name) == "build" { return .build }
         switch name == "preview" ? "animatic" : (StepList.stage(of: name) ?? "") {
         case "brief": return .brief
         case "story": return .story

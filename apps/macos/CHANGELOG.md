@@ -4,7 +4,7 @@ Desktop releases are separate from RasanAI skill releases.
 
 ## Unreleased
 
-- Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (`contract/steps.json`), replacing the copies in Studio. A note on the build step now files under the storyboard stage rather than its own.
+- Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (`contract/steps.json`), replacing the copies in Studio.
 
 ## 0.32.0 (build 83) — 2026-11-03
 
