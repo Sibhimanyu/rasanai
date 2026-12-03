@@ -27,12 +27,7 @@ public enum ProgressPhaseMapper {
 
     /// Phase of a console step name; nil for steps that do not map (so the engine ignores them).
     public static func phase(forStep step: String) -> ProgressPhase? {
-        let name = step.lowercased()
-        for phase in ProgressPhase.allCases where phase.stepNames.contains(name) { return phase }
-        switch name {
-        case "brand", "footage": return .research
-        default: return nil
-        }
+        StepList.phase(of: step.lowercased()).flatMap(ProgressPhase.init(rawValue:))
     }
 
     /// The phase that begins when `step` is done, if any.

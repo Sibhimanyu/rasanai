@@ -73,21 +73,13 @@ public enum CrewRoles {
         case .look: "chitra"
         case .animatic, .build: "laya"
         case .final: "rasika"
-        case .panel(let step): character(forPanel: step)
+        case .panel(let step): character(forStep: step)
         }
     }
 
     /// The character for a step name (the keys of the session's `steps`), "ra" for the ones nobody owns.
-    public static func character(forPanel panel: String) -> String {
-        switch panel.lowercased() {
-        case "brief", "research", "route", "local": "tara"
-        case "story", "concept", "scenes", "plan": "kavi"
-        case "look", "films", "direction", "styleframes", "brand", "keyframes", "storyboard": "chitra"
-        case "animatic", "build", "motion", "transitions", "music", "voice": "laya"
-        case "final", "render", "review": "rasika"
-        case "footage", "reel": "mala"
-        default: "ra"
-        }
+    public static func character(forStep step: String) -> String {
+        StepList.crew(of: step.lowercased()) ?? "ra"
     }
 
     public static func character(forPhase phase: ProgressPhase) -> String {

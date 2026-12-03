@@ -53,20 +53,6 @@ public enum ProgressPhase: String, CaseIterable, Codable, Sendable, Identifiable
         case .render: "film"
         }
     }
-
-    /// Console step names that belong to this phase (see `ProgressPhaseMapper`).
-    public var stepNames: [String] {
-        switch self {
-        case .research: ["brief", "route", "research"]
-        case .script: ["story", "concept"]
-        case .look: ["look", "films", "direction"]
-        case .plan: ["motion", "transitions", "music", "voice", "scenes", "storyboard", "styleframes", "keyframes", "plan", "reel"]
-        case .animatic: ["animatic"]
-        case .build: ["build"]
-        case .check: []
-        case .render: ["render", "final"]
-        }
-    }
 }
 
 public enum PhaseState: String, Codable, Sendable {

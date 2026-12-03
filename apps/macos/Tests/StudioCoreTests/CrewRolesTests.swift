@@ -83,8 +83,8 @@ final class CrewRolesTests: XCTestCase {
         XCTAssertEqual(CrewRoles.character(forRoute: .final), "rasika")
         XCTAssertEqual(CrewRoles.character(forRoute: .panel("footage")), "mala")
         XCTAssertEqual(CrewRoles.character(forRoute: .panel("music")), "laya")
-        XCTAssertEqual(CrewRoles.character(forPanel: "storyboard"), "chitra")
-        XCTAssertEqual(CrewRoles.character(forPanel: "decisions"), "ra")
+        XCTAssertEqual(CrewRoles.character(forStep: "storyboard"), "chitra")
+        XCTAssertEqual(CrewRoles.character(forStep: "decisions"), "ra")
         let phases: [ProgressPhase: String] = [.research: "tara", .script: "kavi", .look: "chitra", .plan: "kavi",
                                                .animatic: "laya", .build: "laya", .check: "rasika", .render: "rasika"]
         for phase in ProgressPhase.allCases { XCTAssertEqual(CrewRoles.character(forPhase: phase), phases[phase], phase.rawValue) }

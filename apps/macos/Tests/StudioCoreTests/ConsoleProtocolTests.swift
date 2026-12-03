@@ -38,10 +38,10 @@ final class ConsoleProtocolTests: XCTestCase {
     private func json(_ text: String) throws -> JSONValue { try JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
 
     func testStepListMatchesTheEngine() throws {
-        let source = try String(contentsOf: console, encoding: .utf8)
-        let line = try XCTUnwrap(source.split(separator: "\n").first { $0.hasPrefix("export const STEPS = [") })
-        let names = line.components(separatedBy: "\"").enumerated().filter { $0.offset % 2 == 1 }.map(\.element)
-        XCTAssertEqual(names, RunProtocol.steps)
+        let file = console.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("contract/steps.json")
+        struct Doc: Decodable { struct Item: Decodable { let id: String }; let steps: [Item] }
+        let doc = try JSONDecoder().decode(Doc.self, from: Data(contentsOf: file))
+        XCTAssertEqual(StepList.ids, doc.steps.map(\.id))
     }
 
     func testEveryNativeActionIsWhatWaitReturnsWithTheServersSessionEffects() throws {

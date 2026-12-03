@@ -10,17 +10,16 @@ public enum Contracts {
 public enum LogicalStage: String, Codable, CaseIterable, Sendable {
     case brief, story, look, storyboard, build, final
 
-    /// Tolerant mapping of a legacy console step name. Unknown -> nil. Mirrors StageRoute / ProgressPhaseMapper /
-    /// Session.consoleStep / CallNotices; render and final are one stage today.
+    /// Tolerant mapping of a console step name, through the step list's `stage`. Unknown -> nil. `preview` is a retired alias of the animatic.
     public static func from(legacyStep step: String) -> LogicalStage? {
-        switch step.lowercased() {
-        case "brief", "route", "research", "brand", "footage": .brief
-        case "story", "concept": .story
-        case "look", "films", "direction", "motion", "transitions", "styleframes": .look
-        case "animatic", "preview", "scenes", "storyboard", "keyframes", "voice", "music", "reel", "plan": .storyboard
-        case "build": .build
-        case "render", "final": .final
-        default: nil
+        let name = step.lowercased()
+        switch name == "preview" ? "animatic" : (StepList.stage(of: name) ?? "") {
+        case "brief": return .brief
+        case "story": return .story
+        case "look": return .look
+        case "animatic": return .storyboard
+        case "final": return .final
+        default: return nil
         }
     }
 
