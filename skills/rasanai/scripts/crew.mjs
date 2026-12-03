@@ -168,6 +168,7 @@ import { buildRecipe, renderCrewPacket } from "./lib/reference-recipe/index.mjs"
 import { sceneContractChecks } from "./lib/scene-contract.mjs";
 import { readsChecks } from "./lib/reads.mjs";
 import { eventsPath, loadManifest, exportRun } from "./lib/film-events.mjs";
+import * as Progress from "./lib/progress.mjs";
 
 const args = parseArgs();
 const cmd = args._[0];
@@ -701,6 +702,19 @@ function readLedger(run) {
   return fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => {
     try { return JSON.parse(l); } catch { return null; }
   }).filter(Boolean);
+}
+
+// The progress record (<run>/progress.json, beside session.json; contract/progress.md): rewritten after plan, brief and check. Never fails the command.
+function neededFor(run) {
+  const editNotes = jsonMaybe(R(run, "story", "edit-notes.json"));
+  return (x) => x.role === "lyricist" ? (((jsonMaybe(R(run, "audio", "mode.json")) || {}).mode || (x.conditional ? null : "song-lyric")) === "song-lyric") : !x.conditional || editBack(editNotes).some((q) => (q.label || q.id) === x.key && ["rewrite", "replace"].includes(q.verdict));
+}
+function writeProgress(run) {
+  try {
+    const plan = jsonMaybe(R(run, "crew", "plan.json"));
+    if (!plan || !Array.isArray(plan.phases)) return;
+    Progress.writeRecord(R(run, "progress.json"), Progress.buildRecord(plan, readLedger(run), neededFor(run)));
+  } catch (e) { console.error(`warning: progress.json not written: ${e.message}`); }
 }
 
 // The user's own brand kit (brand-assets.mjs apply): <project>/assets/brand/brand-assets.json with origin "user". The user supplied the brand, so
@@ -4307,6 +4321,7 @@ if (cmd === "plan") {
   const levels = Object.keys(BUDGETS).map((k) => { const q = { ...p, budget: k, lean: k === "lean" }; return { level: k, label: BUDGETS[k].label, summary: BUDGETS[k].summary, fix_rounds: BUDGETS[k].fix_rounds, total: estimateFor(q, planCrew(q)).total }; });
   levels.forEach((l) => (l.total_label = "~" + kTok(l.total)));
   writeFile(R(run, "crew", "budget.json"), JSON.stringify({ budget: { level: p.budget, label: BUDGETS[p.budget].label, summary: BUDGETS[p.budget].summary, fix_rounds: p.estimate.fix_rounds, total: p.estimate.total, total_label: p.estimate.total_label, phases: p.estimate.phases.map((r) => ({ phase: r.phase, tokens: r.tokens, label: kTok(r.tokens) })), levels } }, null, 2));
+  writeProgress(run);
   const count = p.phases.reduce((a, ph) => a + (ph.dispatch || []).length, 0);
   const prof = modelOf(p);
   out({ ok: true, ...(seqMotifs ? { sequence_motifs: seqMotifs } : {}), plan: rel(R(run, "crew", "plan.json")), model: p.model, harness: prof.harness, budget: p.budget, estimate: { total: p.estimate.total_label, fix_rounds: p.estimate.fix_rounds, by_phase: Object.fromEntries(p.estimate.phases.map((r) => [r.phase, kTok(r.tokens)])), fix_rounds_tokens: kTok(p.estimate.fix_rounds_tokens), levels: levels.map((l) => `${l.level} ${l.total_label}`) }, show_on_brief: "BEFORE the user presses Start: node scripts/console.mjs push --run <run> --step brief --merge --file <run>/crew/budget.json  (the Brief call shows the level and the three totals; the user may change it, then re-plan with --budget). AFTER Start the same merge is safe (it keeps the Brief submitted and writes the budget to the feed as one line), but the plan usually runs after Start: then just say it in the feed", dispatches: count, models: Object.entries(p.models || {}).map(([k, n]) => `${n} ${k}`).join(", "), phases: p.phases.map((ph) => ({ phase: ph.phase, when: ph.when, tokens: ph.est_tokens ? kTok(ph.est_tokens) : undefined, members: (ph.dispatch || []).map((x) => `${x.role}${x.key ? ":" + x.key : ""} (${x.tier})${x.model ? ` [model: "${x.model}"]` : ""}`), then: ph.then })), next: "For each member: crew.mjs brief, then dispatch it in the background with the prompt file, on the model its line names (never the session default); accept it with crew.mjs check." });
@@ -4351,6 +4366,7 @@ if (cmd === "plan") {
     if (nd) sched = { node: nd.id, state: nd.state, why: nd.why, barrier: nd.barrier, workers: nd.kind === "scene_group" ? sc.workers : undefined };
   } catch { sched = null; }
   if (sched && process.env.RASANAI_STRICT_SCHEDULE === "1" && ["waiting", "waiting_on_approval", "blocked"].includes(sched.state)) die(`${role}${key ? ":" + key : ""} is not ready: ${sched.why}`);
+  writeProgress(run);
   etaRefresh();
   out({
     ok: true, role, key, prompt: rel(f), bytes: Buffer.byteLength(text),
@@ -4482,6 +4498,7 @@ if (cmd === "plan") {
       const missing = outs.length ? outs.filter((f) => !exists(f)).length : 0;
       const recent = newest > 0 && now - newest < 5 * 60000;
       if (briefAge < 90 * 60000 && (recent || (outs.length > 0 && missing === outs.length))) {
+        writeProgress(run);
         out({ ok: false, status: "running", role, key, briefed_min_ago: Math.round(briefAge / 6000) / 10, last_write_s_ago: newest ? Math.round((now - newest) / 1000) : null, outputs_missing: missing, note: "the worker has not finished (no output yet, or files written in the last 5 minutes): not a failure; check again when it reports done (then pass --final to get a verdict now). Nothing was recorded.", problems_so_far: P.slice(0, 5) }, 4);
       }
     }
@@ -4505,6 +4522,7 @@ if (cmd === "plan") {
     for (const j of Jobs.listJobs(run).filter((x) => x.role === role && (x.key || null) === key)) { const u = usage ? usage.total_reported ?? (usage.output !== null && usage.output !== undefined ? (usage.input_uncached || 0) + usage.output : null) : null; Jobs.reconcileBudget(run, j.job_id, { actual: u, failed: P.length > 0 }); }
   } catch (e) { W.push(`job bookkeeping skipped: ${e.message}`); }
   ledger(run, { event: P.length ? "fail" : UNVERIFIED.length ? "unverified" : ANS.open.length ? "unanswered" : "ok", role, key, tokens: Number(args.tokens) > 0 ? Math.round(Number(args.tokens)) : undefined, ...(usage ? { usage } : {}), problems: P.length ? P.slice(0, 20) : UNVERIFIED.length ? UNVERIFIED.slice(0, 20) : undefined, ...(CHECK_EXTRA && CHECK_EXTRA.result ? { result: CHECK_EXTRA.result } : {}) });
+  writeProgress(run);
   // an accepted member moves the Story-call ETA: refresh the feed line and status line (same code as `eta --push`; never blocks the check)
   if (!P.length && !UNVERIFIED.length && !ANS.open.length) { try { spawnSync(process.execPath, [path.join(SKILL_DIR, "scripts", "crew.mjs"), "eta", "--run", run, "--push"], { encoding: "utf8", timeout: 20000 }); } catch { /* a courtesy */ } }
   // unverified: a required gate could not run, so nothing is proven. Not a pass (ok false, exit 5, distinct from failed = 2 and running = 4); the builder's check accepts the builder's outputs only, the FILM is accepted by final-gate.mjs
@@ -4554,15 +4572,10 @@ if (cmd === "plan") {
   const run = runDir();
   const plan = jsonMaybe(R(run, "crew", "plan.json"));
   const L = readLedger(run);
-  const last = new Map();
-  for (const r of L) last.set(`${r.role}|${r.key || ""}`, r);
-  const state = (r) => (!r ? "planned" : r.event === "brief" ? "dispatched" : r.event === "ok" ? "accepted" : "needs work");
-  // a conditional member (story-revise: only the labels the editor marked rewrite or replace) that is not needed is "not needed", never pending
-  const editNotes = jsonMaybe(R(run, "story", "edit-notes.json"));
-  const needed = (x) => x.role === "lyricist" ? (((jsonMaybe(R(run, "audio", "mode.json")) || {}).mode || (x.conditional ? null : "song-lyric")) === "song-lyric") : !x.conditional || editBack(editNotes).some((q) => (q.label || q.id) === x.key && ["rewrite", "replace"].includes(q.verdict));
-  const phases = plan ? plan.phases.map((ph) => ({ phase: ph.phase, members: (ph.dispatch || []).map((x) => { const r = last.get(`${x.role}|${x.key || ""}`); return { role: x.role, key: x.key, state: needed(x) ? state(r) : "not needed", problems: r && r.problems }; }) })) : [];
-  const extra = [...last.values()].filter((r) => !plan || !plan.phases.some((ph) => (ph.dispatch || []).some((x) => x.role === r.role && String(x.key || "") === String(r.key || "")))).map((r) => ({ role: r.role, key: r.key, state: state(r) }));
-  const next = phases.find((ph) => ph.members.some((m) => m.state !== "accepted" && m.state !== "not needed"));
+  // one derivation (lib/progress.mjs), shared with progress.json; a conditional member that is not needed is "not needed", never pending
+  const { phases: ph0, extra, next: next0, last } = Progress.derive(plan, L, neededFor(run));
+  const phases = ph0.map((ph) => ({ phase: ph.phase, members: ph.members.map(({ role, key, state, problems }) => ({ role, key, state, problems })) }));
+  const next = next0 ? { phase: next0.phase } : null;
   // the spend so far: every accepted member at its recorded actual tokens (check --tokens N), else its estimate; against the plan's estimate
   let spent = 0, actual = 0, counted = 0;
   const spentBy = {};
