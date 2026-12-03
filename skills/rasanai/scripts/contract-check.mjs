@@ -10,10 +10,14 @@ import { STEPS } from "./lib/steps.mjs";
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "contract");
 const errors = [];
 const err = (m) => errors.push(m);
+
+// The browser console gets the list injected at this placeholder; without it the page silently shows no steps.
+const PAGE = path.resolve(DIR, "..", "console", "index.html");
+if (!fs.readFileSync(PAGE, "utf8").includes("/*__RASANAI_STEPS__*/[]")) err("console/index.html: step-list placeholder /*__RASANAI_STEPS__*/[] is missing");
 const readJSON = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { err(`${path.relative(DIR, f)}: ${e.message}`); return null; } };
 
 const FIELDS = { id: "string", stage: "string", phase: "string", label: "string", crew: "string", screen: "string", awaits: "boolean" };
-const STAGES = ["brief", "story", "look", "animatic", "final", "minor"];
+const STAGES = ["brief", "story", "look", "animatic", "final"]; // the browser console groups steps into exactly these five
 const list = readJSON(path.join(DIR, "steps.json"));
 const steps = list && Array.isArray(list.steps) ? list.steps : [];
 if (list && list.version !== 1) err("steps.json: version must be 1");
