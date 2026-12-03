@@ -169,6 +169,9 @@ struct FilmProgressView: View {
                 }
                 VStack(spacing: 4) {
                     Text(Self.crewLine(lead, s)).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1).multilineTextAlignment(.center)
+                    if let action = s.helperAction, s.crew.contains(where: { $0.state == .running }) {
+                        Text(action).font(.system(size: 12)).foregroundStyle(.tertiary).lineLimit(1).multilineTextAlignment(.center)
+                    }
                     if let stuck, healthStuck {
                         stuckLine(stuck, doing: s.now.text)
                     } else {

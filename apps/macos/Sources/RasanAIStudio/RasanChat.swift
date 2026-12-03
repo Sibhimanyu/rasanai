@@ -177,7 +177,7 @@ extension FilmSessionModel {
             if let r = p.remaining { lines.append("Time left: \(r.text)") } else if !c.isDone { lines.append("Time left: no honest estimate yet") }
             let done = p.phases.filter { $0.state == .done }.map(\.phase.title)
             if !done.isEmpty { lines.append("Finished phases: " + done.joined(separator: ", ")) }
-            let crew = p.crew.filter { $0.state == .running }.prefix(4).map { $0.name + ($0.lastAction.map { " (\($0))" } ?? "") }
+            let crew = p.crew.filter { $0.state == .running }.prefix(4).map { $0.name + (p.helperAction.map { " (\($0))" } ?? "") }
             if !crew.isEmpty { lines.append("Helpers working: " + crew.joined(separator: "; ")) }
             if p.directorIdle { lines.append("The director is idle (paused, waiting on a limit, or stopped)") }
         } else if let w = c.workingMessage, !w.isEmpty { lines.append("Doing right now: \(w)") }

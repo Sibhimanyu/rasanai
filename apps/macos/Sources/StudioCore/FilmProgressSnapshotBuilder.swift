@@ -168,6 +168,10 @@ extension FilmProgressEngine {
 
         // Crew, newest first, with the phase each joined in.
         s.crew = recordCrew(line: line)
+        if stoppedAt == nil {
+            let running = crew.values.filter { $0.state == .running }
+            s.helperAction = running.count == 1 ? running[0].lastAction : (running.count > 1 ? latestHelperAction?.text : nil)
+        }
 
         // Plan, Build, Check, Render details.
         s.keyframes = artifacts.keyframes

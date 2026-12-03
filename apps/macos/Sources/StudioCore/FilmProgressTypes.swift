@@ -373,6 +373,9 @@ public struct FilmProgressSnapshot: Codable, Equatable, Sendable {
     public var research = ResearchProgress()
     /// Crew members seen, newest first. Filter by `phase` and `state` for the active row of avatars.
     public var crew: [CrewMember] = []
+    /// What the transcript's running helpers are doing, in their own words: the one helper's latest action, or with several the newest
+    /// `task_progress` line. nil when no helper runs. Shown under the record's working member.
+    public var helperAction: String?
     /// Key frames, specimens and storyboard images, in the order they appeared.
     public var keyframes: [KeyframeThumb] = []
     /// Key frames expected in total (from the plan's scene count), for "3 of 8".

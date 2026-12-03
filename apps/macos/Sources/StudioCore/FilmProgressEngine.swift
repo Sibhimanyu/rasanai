@@ -89,6 +89,8 @@ public struct FilmProgressEngine: Sendable {
     var record: ProgressRecord?
     var recordPhase: ProgressPhase?
     var loggedUnknownPhases: Set<String> = []
+    /// The newest `task_progress` line from any transcript helper (real data from the director's log; helpers are not mapped to roles).
+    var latestHelperAction: (time: Date, text: String)?
     var currentStep = "brief"
     var waitingOnUser = false
     var askQuestion: String?
@@ -299,7 +301,10 @@ public struct FilmProgressEngine: Sendable {
         case "task_progress":
             noteHelperUsage(object, time)
             guard let toolID = object["tool_use_id"] as? String, crew[toolID] != nil else { return }
-            if let action = object["description"] as? String { crew[toolID]?.lastAction = DirectorSnip.clip(action, 100) }
+            if let action = object["description"] as? String {
+                crew[toolID]?.lastAction = DirectorSnip.clip(action, 100)
+                latestHelperAction = (time, DirectorSnip.clip(action, 100))
+            }
         case "task_notification":
             touch(time)
             noteHelperUsage(object, time)
