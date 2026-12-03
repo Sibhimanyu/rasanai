@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "updated": "2026-12-03T10:14:22.000Z",
+  "phase": "concepts",
+  "phases": [
+    { "phase": "research", "state": "done" },
+    { "phase": "concepts", "state": "working" },
+    { "phase": "story", "state": "planned" }
+  ],
+  "members": [
+    { "role": "product-researcher", "key": null, "phase": "research", "state": "done", "started": "2026-12-03T10:00:01.000Z", "finished": "2026-12-03T10:07:40.000Z" },
+    { "role": "script-writer", "key": "Sure", "phase": "concepts", "state": "working", "started": "2026-12-03T10:12:05.000Z", "finished": null },
+    { "role": "script-writer", "key": "Bold", "phase": "concepts", "state": "needs-work", "started": "2026-12-03T10:12:06.000Z", "finished": "2026-12-03T10:14:00.000Z" },
+    { "role": "script-writer", "key": "Wild", "phase": "concepts", "state": "planned", "started": null, "finished": null },
+    { "role": "script-writer", "key": "Rewrite", "phase": "story", "state": "not-needed", "started": null, "finished": null }
+  ]
+}

@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STEPS } from "./lib/steps.mjs";
 import { shapePayload, briefSeedSession } from "./lib/payloads.mjs";
+import { MEMBER_STATES, PHASE_STATES } from "./lib/progress.mjs";
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "contract");
 const errors = [];
@@ -42,6 +43,7 @@ if (JSON.stringify(STEPS) !== JSON.stringify(steps.map((s) => s && s.id))) err("
 const fixtures = [];
 const fx = path.join(DIR, "fixtures");
 for (const name of fs.existsSync(fx) ? fs.readdirSync(fx).sort() : []) {
+  if (name === "progress") continue; // the progress record fixture is checked below, it is not a session
   const f = path.join(fx, name, "session.json");
   if (!fs.existsSync(f)) { if (fs.statSync(path.join(fx, name)).isDirectory()) err(`fixtures/${name}: no session.json`); continue; }
   fixtures.push(name);
@@ -68,6 +70,35 @@ for (const name of fs.existsSync(fx) ? fs.readdirSync(fx).sort() : []) {
 }
 for (const s of steps) if (s && s.awaits && !fixtures.includes(s.id)) err(`awaiting step ${s.id} has no fixture`);
 if (!fixtures.includes("new")) err("fixtures/new (brand-new session) is missing");
+
+// the progress record (contract/progress.md): fixtures/progress/progress.json
+{
+  const p = readJSON(path.join(fx, "progress", "progress.json"));
+  const W = "fixtures/progress/progress.json";
+  const isTime = (v) => v === null || (typeof v === "string" && !Number.isNaN(Date.parse(v)));
+  if (!p || typeof p !== "object" || Array.isArray(p)) err(`${W}: missing or not an object`);
+  else {
+    if (p.version !== 1) err(`${W}: version must be 1`);
+    if (!isTime(p.updated) || p.updated === null) err(`${W}: updated must be an ISO time`);
+    if (!Array.isArray(p.phases) || !Array.isArray(p.members)) err(`${W}: phases and members must be arrays`);
+    else {
+      const names = new Set();
+      for (const [i, ph] of p.phases.entries()) {
+        if (!ph || typeof ph.phase !== "string" || !ph.phase) err(`${W}: phases[${i}].phase must be a non-empty string`);
+        else names.add(ph.phase);
+        if (!ph || !PHASE_STATES.includes(ph.state)) err(`${W}: phases[${i}].state must be one of ${PHASE_STATES.join(", ")}`);
+      }
+      if (p.phase !== null && !names.has(p.phase)) err(`${W}: phase must be null or one of phases[].phase`);
+      for (const [i, m] of p.members.entries()) {
+        if (!m || typeof m.role !== "string" || !m.role) err(`${W}: members[${i}].role must be a non-empty string`);
+        if (m && m.key !== null && typeof m.key !== "string") err(`${W}: members[${i}].key must be a string or null`);
+        if (!m || !names.has(m.phase)) err(`${W}: members[${i}].phase must name one of phases[]`);
+        if (!m || !MEMBER_STATES.includes(m.state)) err(`${W}: members[${i}].state must be one of ${MEMBER_STATES.join(", ")}`);
+        if (!m || !isTime(m.started) || !isTime(m.finished)) err(`${W}: members[${i}].started and finished must be ISO times or null`);
+      }
+    }
+  }
+}
 
 console.log(JSON.stringify({ ok: !errors.length, steps: steps.length, fixtures: fixtures.length, errors }, null, 2));
 process.exit(errors.length ? 1 : 0);
