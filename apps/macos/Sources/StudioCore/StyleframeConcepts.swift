@@ -75,7 +75,7 @@ public struct StyleframeConcept: Identifiable, Equatable, Sendable {
 
     /// Parses `concepts` from a styleframes payload (empty for the older per-beat `frames` form).
     public static func parse(_ payload: JSONValue) -> [StyleframeConcept] {
-        payload["concepts"].array.enumerated().compactMap { StyleframeConcept($1, index: $0) }
+        StyleframesStepPayload(payload).concepts.enumerated().compactMap { StyleframeConcept($1, index: $0) }
     }
 
     /// The `redo` value for concepts: `{ids: [concept ids], note}`.

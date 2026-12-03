@@ -14,15 +14,16 @@ struct StoryStage: View {
     @Environment(\.agentName) private var agent
 
     private var payload: JSONValue { model.payload(step) }
+    private var data: StoryPayload { StoryPayload(payload) }
     private var scripts: [StoryScript] {
         let boards = StoryBoard.parse(payload: payload)
-        return payload["stories"].array.enumerated().map { index, json in
+        return data.stories.enumerated().map { index, json in
             var script = StoryScript(json, index: index)
             script.board = boards[script.id]
             return script
         }
     }
-    private var recommendedID: String? { payload["recommended"].identifier }
+    private var recommendedID: String? { data.recommended }
     private var current: StoryScript? {
         let all = scripts
         return all.first { $0.id == (selectedID ?? defaultID(all)) } ?? all.first
@@ -42,7 +43,7 @@ struct StoryStage: View {
             let wide = outer.size.width >= Self.wideThreshold && !all.isEmpty && current != nil
             ReviewStageWorkspace(model: model, step: step,
                                  question: question,
-                                 context: payload["context"].string,
+                                 context: data.context,
                                  showsHeader: !wide) {
                 Group {
                     if all.isEmpty {
@@ -73,7 +74,7 @@ struct StoryStage: View {
         }
     }
 
-    private var question: String { payload["question"].string ?? "Choose the story." }
+    private var question: String { data.question }
 
     @ViewBuilder private func storyWorkspace(_ all: [StoryScript], current: StoryScript, width: CGFloat) -> some View {
         // Wide: the crew header and the choices share the left column; the script panel
@@ -83,7 +84,7 @@ struct StoryStage: View {
             let left = Workspace.leftColumn(for: width)
             HStack(alignment: .top, spacing: Workspace.columnGap) {
                 VStack(alignment: .leading, spacing: 0) {
-                    StageHeader(question: question, context: payload["context"].string, step: step)
+                    StageHeader(question: question, context: data.context, step: step)
                         .padding(.bottom, 12)
                     choiceRail(all)
                 }

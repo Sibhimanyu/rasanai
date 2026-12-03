@@ -15,7 +15,8 @@ enum InspectorTab: String, CaseIterable, Identifiable {
 /// half-written file keeps the last good state) and shows it. Everything the person does goes through
 /// `send(step:type:value:note:)`, which validates the action and appends one JSON line to `actions.jsonl` under the lock
 /// shared with `console.mjs`. Until the director's `wait` consumes it (`consumed.json`) the action is shown as sent:
-/// the "sent" banner, the note, the answered question (`SessionOverlay`). `console.mjs` is the only writer of `session.json`.
+/// the "sent" banner, the note, the answered question (`SessionOverlay`). `console.mjs` is the only writer of `session.json`;
+/// until it has written the first one, the model shows the brief from `director-job.json` as an in-memory session.
 /// - Files named in payloads are read from disk through `fileURL(_:)` (`AssetResolver`).
 ///
 /// One model per film connection. Stage views take `init(model:step:)` and read the accessors below.
@@ -207,7 +208,7 @@ final class FilmSessionModel {
     private func reload() async {
         guard let transport else { return }
         let reading = await Task.detached(priority: .userInitiated) { () -> Reading in
-            Reading(session: transport.readSessionData(), queued: transport.pending(), rejected: transport.rejections(),
+            Reading(session: transport.readSessionOrPlaceholder(), queued: transport.pending(), rejected: transport.rejections(),
                     runExists: FileManager.default.fileExists(atPath: transport.sessionURL.path))
         }.value
         if Task.isCancelled { return }

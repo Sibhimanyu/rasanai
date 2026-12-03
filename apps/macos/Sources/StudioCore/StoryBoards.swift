@@ -81,13 +81,14 @@ public struct StoryBoard: Identifiable, Equatable, Sendable {
     /// identity fields takes them from the matching story (`stories[].id == concept`).
     public static func parse(payload: JSONValue) -> [String: StoryBoard] {
         var out: [String: StoryBoard] = [:]
+        let story = StoryPayload(payload)
         for value in payload["boards"].array {
             guard var board = StoryBoard(value), board.image != nil || !board.shots.isEmpty else { continue }
-            if let story = payload["stories"].array.first(where: { $0["id"].identifier == board.concept }) {
-                board.styleWorld = board.styleWorld ?? text(story["style_world"])
-                board.carrier = board.carrier ?? text(story["carrier"])
-                board.signatureMoment = board.signatureMoment ?? text(story["signature_moment"])
-                board.soundMode = board.soundMode ?? story["sound_mode"].string
+            if let match = story.stories.first(where: { $0["id"].identifier == board.concept }) {
+                board.styleWorld = board.styleWorld ?? text(match["style_world"])
+                board.carrier = board.carrier ?? text(match["carrier"])
+                board.signatureMoment = board.signatureMoment ?? text(match["signature_moment"])
+                board.soundMode = board.soundMode ?? match["sound_mode"].string
             }
             out[board.concept] = board
         }

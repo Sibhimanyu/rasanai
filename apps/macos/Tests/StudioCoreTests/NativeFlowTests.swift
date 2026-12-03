@@ -101,54 +101,32 @@ final class NativeFlowTests: XCTestCase {
 
     // MARK: Brief seeding
 
-    func testBriefSeedFieldsStatusAndActivity() throws {
+    func testBriefPlaceholderFieldsStatusAndActivity() throws {
         let draft = FilmDraft(brief: "  A launch film for Tally.  ", duration: 30, aspect: "9:16", brand: "Northwind")
-        let seeded = try XCTUnwrap(BriefSeed.seeded(nil, title: "Tally", draft: draft, now: Date(timeIntervalSince1970: 0)))
+        let brief = BriefSeed.jobBrief(title: "Tally", draft: draft)
+        let seeded = BriefSeed.placeholder(brief: brief, now: Date(timeIntervalSince1970: 0))
         XCTAssertEqual(seeded["current"].string, "brief")
-        let brief = seeded["steps"]["brief"]
-        XCTAssertEqual(brief["status"].string, "working")
-        XCTAssertEqual(brief["fields"]["subject"].string, "A launch film for Tally.")
-        XCTAssertEqual(brief["fields"]["length_s"].number, 30)
-        XCTAssertEqual(brief["fields"]["aspect"].string, "9:16")
-        XCTAssertEqual(brief["fields"]["brand_name"].string, "Northwind")
-        XCTAssertEqual(brief["fields"]["use_brand"].bool, true)
+        let step = seeded["steps"]["brief"]
+        XCTAssertEqual(step["status"].string, "working")
+        XCTAssertEqual(step["fields"]["subject"].string, "A launch film for Tally.")
+        XCTAssertEqual(step["fields"]["length_s"].number, 30)
+        XCTAssertEqual(step["fields"]["aspect"].string, "9:16")
+        XCTAssertEqual(step["fields"]["brand_name"].string, "Northwind")
+        XCTAssertEqual(step["fields"]["use_brand"].bool, true)
         XCTAssertEqual(seeded["activity"].array.count, 1)
         XCTAssertEqual(seeded["activity"].array[0]["msg"].string, BriefSeed.activityMessage)
         XCTAssertNotEqual(seeded["activity"].array[0]["level"].string, "sys")
-        // The seeded session is exactly what the native router and the web console treat as "not fresh".
+        // The placeholder is exactly what the native router and the web console treat as "not fresh".
         let snapshot = try SessionSnapshot(data: JSONEncoder().encode(seeded))
         XCTAssertFalse(snapshot.isFresh)
         XCTAssertEqual(StageRouter.route(snapshot), .working)
-        XCTAssertNil(brief["needs_source"].bool)
+        XCTAssertNil(step["needs_source"].bool)
     }
-    func testSeedLeavesRunsUnderWayAndEmptyBriefsAlone() throws {
-        let draft = FilmDraft(brief: "Film")
-        let underway = JSONValue.object(["steps": .object(["story": .object(["status": .string("awaiting")])])])
-        XCTAssertNil(BriefSeed.seeded(underway, title: "t", draft: draft))
-        XCTAssertNil(BriefSeed.seeded(nil, title: "t", draft: FilmDraft(brief: "  ")))
-    }
-    func testSeedFileCreatesResumesAndNeverClobbers() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("seed-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let file = dir.appendingPathComponent("session.json")
-        XCTAssertTrue(try BriefSeed.seedFile(at: file, title: "T", draft: FilmDraft(brief: "A film")))
-        let first = try Data(contentsOf: file)
-        XCTAssertFalse(try BriefSeed.seedFile(at: file, title: "T", draft: FilmDraft(brief: "A film")), "second run must not reseed")
-        XCTAssertEqual(try Data(contentsOf: file), first)
-        // A resumed run whose session was only the empty start gets seeded.
-        let empty = dir.appendingPathComponent("empty.json")
-        try Data(#"{"title":"T","current":"brief","steps":{}}"#.utf8).write(to: empty)
-        XCTAssertTrue(try BriefSeed.seedFile(at: empty, title: "T", draft: FilmDraft(brief: "A film")))
-        // Unreadable sessions are left alone.
-        let broken = dir.appendingPathComponent("broken.json")
-        try Data("not json".utf8).write(to: broken)
-        XCTAssertFalse(try BriefSeed.seedFile(at: broken, title: "T", draft: FilmDraft(brief: "A film")))
-        XCTAssertEqual(try String(contentsOf: broken, encoding: .utf8), "not json")
-        // No draft: a blank session, as before.
-        let blank = dir.appendingPathComponent("blank.json")
-        XCTAssertFalse(try BriefSeed.seedFile(at: blank, title: "T", draft: nil))
-        XCTAssertEqual(try SessionSnapshot(data: Data(contentsOf: blank)).currentStep, "brief")
+    func testPlaceholderWithoutASubjectIsAPlainFreshSession() throws {
+        let plain = BriefSeed.placeholder(brief: BriefSeed.jobBrief(title: "t", draft: FilmDraft(brief: "  ")), now: Date())
+        XCTAssertEqual(plain["title"].string, "t")
+        XCTAssertEqual(plain["steps"], .object([:]))
+        XCTAssertTrue(try SessionSnapshot(data: JSONEncoder().encode(plain)).isFresh)
     }
     func testLaunchPromptCarriesTheHandoff() throws {
         let launch = try DirectorLaunch(agent: .claude, executable: URL(fileURLWithPath: "/usr/bin/true"), engine: URL(fileURLWithPath: "/e"),

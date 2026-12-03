@@ -755,7 +755,11 @@ final class StudioStore {
         let identity = UUID(); runOpenGeneration = identity
         Task {
         do {
-            let state = try await Task.detached { try SessionSnapshot(data: Data(contentsOf: run.appendingPathComponent("session.json"))) }.value
+            let state = try await Task.detached { () throws -> SessionSnapshot in
+                // A film just started has no session.json until the engine's first command: show its brief from the job meanwhile.
+                guard let read = RunTransport(run: run).readSessionOrPlaceholder() else { throw StudioError.invalidSession }
+                return read.snapshot
+            }.value
             guard runOpenGeneration == identity else { return }
             guard !runtime.isOccupied || run == runtime.runURL else { errorMessage = "Stop the director before switching films."; return }
             // A director may still be working on this run (the app was closed or updated): take it over before anything resets.

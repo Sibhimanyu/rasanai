@@ -5,6 +5,7 @@ Desktop releases are separate from RasanAI skill releases.
 ## Unreleased
 
 - Every step's stage, phase, label, crew and screen now come from one shared step list that ships with the engine (`contract/steps.json`), replacing the copies in Studio.
+- Every step screen now reads its payload through one decoder (`StepPayloads.swift`) that mirrors the engine's defaults, and Studio no longer writes `session.json`: the brief goes into `director-job.json` and the engine seeds the session from it. Nothing changes on screen.
 
 ## 0.32.0 (build 83) — 2026-11-03
 

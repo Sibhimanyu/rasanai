@@ -28,19 +28,18 @@ struct FinalStage: View {
 
     var body: some View {
         let payload = model.payload(step)
+        let data = FinalPayload(payload)
         let scenes = model.snapshot.scenes(for: .final)
         let allNotes = model.snapshot.notes.filter { $0.step == step }
         let open = allNotes.filter(\.isOpen)
         let applying = open.filter { skips?.ids.contains($0.id) != true }
         let canAct = model.canAct(on: step)
-        let videos = payload["videos"].array.compactMap(\.string)
-        let videoPath = videos.last ?? payload["video"].string
-        let videoURL = model.fileURL(videoPath)
+        let videoURL = model.fileURL(data.video)
         let shownURL = watching.flatMap { model.fileURL($0["video"].string) } ?? videoURL
-        let posterPath = payload["poster"].string ?? scenes.first?.thumbnail
-        let duration = payload["duration"].number ?? model.snapshot.duration(for: .final)
+        let posterPath = data.poster(fallback: scenes.first?.thumbnail)
+        let duration = data.duration(fallback: model.snapshot.duration(for: .final))
         let isRender = step == "render"
-        let done = payload["status"].string == "done"
+        let done = data.isDone
         // Nothing to watch yet: the first call is a quick preview, and notes open once it exists.
         let notRendered = isRender && !done && videoURL == nil
 
@@ -195,8 +194,9 @@ struct FinalStage: View {
 
     @ViewBuilder
     private func controls(_ payload: JSONValue, isRender: Bool, done: Bool, canAct: Bool, firstPass: Bool, wrap: Bool = false) -> some View {
-        let versions = payload["versions"].array
-        let current = payload["version"].identifier
+        let data = FinalPayload(payload)
+        let versions = data.versions
+        let current = data.version
         let layout = wrap ? AnyLayout(FlowLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         layout {
             if versions.count > 1 {
@@ -233,7 +233,7 @@ struct FinalStage: View {
                 .buttonStyle(.plain).disabled(!canAct)
                 .help("Skip the preview and render the full-quality final.")
             }
-            if let studio = payload["studio"].string, let url = URL(string: studio), ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+            if let studio = data.studio, let url = URL(string: studio), ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
                 Button { SafeOpen.open(url) } label: {
                     Label("Open live preview", systemImage: "safari").font(.system(size: 12))
                         .padding(.horizontal, 11).padding(.vertical, 6)
@@ -262,10 +262,11 @@ struct FinalStage: View {
     /// "What changed in v3" as a quiet button in the filmstrip header; the list opens in a popover.
     @ViewBuilder
     private func changes(_ payload: JSONValue) -> some View {
-        let items = payload["changes"].array.compactMap(\.string)
+        let data = FinalPayload(payload)
+        let items = data.changes
         if !items.isEmpty {
             Button { showChanges.toggle() } label: {
-                Label("What changed" + (payload["version"].identifier.map { " in v\($0)" } ?? ""), systemImage: "sparkle").font(.system(size: 12))
+                Label("What changed" + (data.version.map { " in v\($0)" } ?? ""), systemImage: "sparkle").font(.system(size: 12))
             }
             .buttonStyle(.rasanSecondary).controlSize(.small)
             .popover(isPresented: $showChanges, arrowEdge: .top) {

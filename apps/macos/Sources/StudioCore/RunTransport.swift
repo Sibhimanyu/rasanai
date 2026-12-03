@@ -125,6 +125,20 @@ public final class RunTransport: Sendable {
     }
     public func readSession() -> SessionSnapshot? { readSessionData()?.snapshot }
 
+    public var jobURL: URL { run.appendingPathComponent("director-job.json") }
+    /// `session.json`, or, while the engine has not written it yet, the placeholder built from the `brief` in `director-job.json`
+    /// (never written to disk; see `BriefSeed.placeholder`). The data is the placeholder's encoding, stable until the real file appears.
+    public func readSessionOrPlaceholder() -> (data: Data, snapshot: SessionSnapshot)? {
+        if let real = readSessionData() { return real }
+        guard !FileManager.default.fileExists(atPath: sessionURL.path),
+              let jobData = try? Data(contentsOf: jobURL), let job = try? JSONDecoder().decode(JSONValue.self, from: jobData),
+              case .object = job["brief"] else { return nil }
+        let stamp = (try? jobURL.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date(timeIntervalSince1970: 0)
+        let session = BriefSeed.placeholder(brief: job["brief"], now: stamp)
+        guard let data = try? JSONEncoder().encode(session), let snapshot = try? SessionSnapshot(data: data) else { return nil }
+        return (data, snapshot)
+    }
+
     /// Actions in `actions.jsonl` that `wait` has neither consumed nor rejected, oldest first. Lines that are not complete,
     /// valid actions are ignored here (the engine's `wait` is what rejects them).
     public func pending() -> [QueuedAction] {

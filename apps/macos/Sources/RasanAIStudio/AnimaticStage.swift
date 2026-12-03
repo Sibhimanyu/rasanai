@@ -15,16 +15,16 @@ struct AnimaticStage: View {
 
     var body: some View {
         let payload = model.payload(step)
+        let data = AnimaticPayload(payload)
         let scenes = model.snapshot.scenes(for: .animatic)
         let allNotes = model.snapshot.notes.filter { $0.step == step }
         let open = allNotes.filter(\.isOpen)
         // Notes the person skipped stay on the storyboard; Apply just doesn't send them.
         let applying = open.filter { skips?.ids.contains($0.id) != true }
         let canAct = model.canAct(on: step)
-        let audioPath = payload["audio"].string ?? payload["music"]["file"].string
-        let audioURL = model.fileURL(audioPath)
+        let audioURL = model.fileURL(data.audioPath)
         let duration = model.snapshot.duration(for: .animatic)
-        let offset = payload["music"]["offset"].number ?? 0
+        let offset = data.musicOffset
 
         GeometryReader { outer in
             let wide = outer.size.width >= reviewSplitThreshold && outer.size.height >= 500 && !scenes.isEmpty
@@ -32,7 +32,7 @@ struct AnimaticStage: View {
                 // The Look page's arrangement: the crew header and a summary on the left, the storyboard filling the right.
                 StoryboardSplit(size: outer.size, question: Self.question, context: Self.context, step: step) {
                     StoryboardSummary(playback: playback, scenes: scenes, open: open, canAct: canAct,
-                                      showStory: payload["angles"] != .bool(false),
+                                      showStory: data.showsStory,
                                       onStory: { confirmStory = true }, onBuildWithout: { confirmBuild = true })
                 } board: {
                     board(payload, scenes: scenes, notes: allNotes, canAct: canAct, maxColumns: 4)
@@ -48,7 +48,7 @@ struct AnimaticStage: View {
                             Text("\(scenes.count) scene\(scenes.count == 1 ? "" : "s") · \(reviewTime(scenes.last?.end ?? 0))")
                                 .font(.system(size: 12)).monospacedDigit().foregroundStyle(.secondary)
                             Spacer(minLength: 8)
-                            if payload["angles"] != .bool(false) {
+                            if data.showsStory {
                                 Button("Try a different story…") { confirmStory = true }
                                     .buttonStyle(.link).font(.system(size: 12)).disabled(!canAct)
                             }
@@ -121,10 +121,11 @@ struct AnimaticStage: View {
 
     @ViewBuilder
     private func chips(_ payload: JSONValue, canAct: Bool) -> some View {
-        let music = payload["music"]
-        let voice = payload["voice"]
-        let musicAlternatives = music["alternatives"].array
-        let voiceAlternatives = voice["alternatives"].array
+        let data = AnimaticPayload(payload)
+        let music = data.music
+        let voice = data.voice
+        let musicAlternatives = data.musicAlternatives
+        let voiceAlternatives = data.voiceAlternatives
         HStack(spacing: 8) {
             if music != .null {
                 ReviewChip(symbol: "music.note", title: "Music", value: music["title"].string ?? "Chosen", enabled: canAct && !musicAlternatives.isEmpty) {
