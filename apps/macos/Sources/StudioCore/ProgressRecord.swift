@@ -82,7 +82,7 @@ public struct ProgressRecord: Equatable, Sendable {
                      "styleframes-show", "style-match-boards", "frames-jury", "keyframes", "keyframes-review", "boards", "moments", "music-map",
                      "score", "cut", "proposal", "stage3d-font"]),
             (.animatic, ["animatic-draft", "storyboard-record", "audio-direction"]),
-            (.build, ["lead", "spike", "animate", "animate-graphics", "seams", "style-match-draft"]),
+            (.build, ["build", "lead", "spike", "animate", "animate-graphics", "seams", "style-match-draft"]),
             (.check, ["review", "review-film", "ab-review"]),
             (.render, ["retrospective"]),
         ]
