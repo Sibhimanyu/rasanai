@@ -1,0 +1,37 @@
+{
+  "title": "Atlas launch film",
+  "current": "final",
+  "steps": {
+    "final": {
+      "question": "Render the final?",
+      "video": "renders/final.mp4",
+      "scenes": [
+        {
+          "id": "sc1",
+          "title": "Open",
+          "start": 0
+        }
+      ],
+      "duration": 30,
+      "version": 1,
+      "versions": [
+        {
+          "v": 1,
+          "when": "2026-01-01T00:00:00.000Z"
+        }
+      ],
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the final cut",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

@@ -1,0 +1,53 @@
+{
+  "title": "Atlas launch film",
+  "current": "story",
+  "steps": {
+    "story": {
+      "question": "Pick the story",
+      "stories": [
+        {
+          "id": "s1",
+          "angle": "Sure",
+          "title": "Notes that follow you",
+          "logline": "One note, three devices.",
+          "beats": [
+            {
+              "name": "Open",
+              "duration_s": 5,
+              "on_screen": "Atlas",
+              "vo": "Start anywhere.",
+              "visual": "Note appears"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "angle": "Bold",
+          "title": "Never lose a thought",
+          "logline": "A thought, kept.",
+          "beats": []
+        },
+        {
+          "id": "s3",
+          "angle": "Wild",
+          "title": "The note that travels",
+          "logline": "A note crosses the desk.",
+          "beats": []
+        }
+      ],
+      "recommended": "s1",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the story",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

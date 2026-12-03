@@ -1,0 +1,1333 @@
+{
+  "title": "Atlas launch film",
+  "current": "brief",
+  "steps": {
+    "brief": {
+      "question": "Is this the film you want?",
+      "fields": {
+        "length_s": 30,
+        "kind": "product",
+        "subject": "Launch film for the Atlas app",
+        "aspect": "16:9",
+        "destination": "website",
+        "narration": "voiceover"
+      },
+      "findings": [
+        {
+          "text": "Atlas syncs notes offline",
+          "source": "https://example.com/atlas"
+        }
+      ],
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z",
+      "formats": {
+        "version": 1,
+        "scopes": {
+          "universal": "Many uses: people use it for all kinds of things",
+          "category": "One area, several jobs",
+          "single-task": "One job, done much better"
+        },
+        "tiles": [
+          {
+            "id": "launch",
+            "title": "Launch or promo",
+            "description": "Show off your product, app or site with its real screens.",
+            "thumbnail": "A real app window glides in on a soft glow; one word of a headline highlights; a button pulses \"Get it\".",
+            "group": "motion",
+            "default": "launch-film",
+            "options": [
+              {
+                "id": "launch-film",
+                "title": "Launch film",
+                "description": "Introduce your product with its real screens, big lines and a clear call to action.",
+                "kind": "launch film",
+                "status": "ready",
+                "length_s": 45,
+                "aspect": "16:9",
+                "input": {
+                  "id": "url",
+                  "prompt": "Your product's website or app link",
+                  "accepts": [
+                    "url"
+                  ]
+                }
+              },
+              {
+                "id": "feature-reveal",
+                "title": "Feature launch",
+                "description": "Announce a new feature and show what people can do with it.",
+                "kind": "feature launch",
+                "status": "ready",
+                "length_s": 30,
+                "aspect": "16:9",
+                "input": {
+                  "id": "url",
+                  "prompt": "Your product's website or app link",
+                  "accepts": [
+                    "url"
+                  ]
+                },
+                "scope_question": {
+                  "question": "Is this feature for many kinds of uses, or one job?",
+                  "options": [
+                    {
+                      "scope": "universal",
+                      "label": "Many uses",
+                      "description": "People use it for all kinds of things (\"ask anything\")."
+                    },
+                    {
+                      "scope": "category",
+                      "label": "One area, several jobs",
+                      "description": "One main job plus more, or one family of jobs (\"reviews every pull request\")."
+                    },
+                    {
+                      "scope": "single-task",
+                      "label": "One job, done much better",
+                      "description": "One task it makes easy (\"triage feedback automatically\")."
+                    }
+                  ],
+                  "unsure": "Not sure: I'll read the feature's own page and decide"
+                }
+              },
+              {
+                "id": "product-tour",
+                "title": "Product tour",
+                "description": "Walk through your product's main screens, step by step.",
+                "kind": "product tour",
+                "status": "ready",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "url",
+                  "prompt": "Your product's website or app link",
+                  "accepts": [
+                    "url"
+                  ]
+                }
+              },
+              {
+                "id": "whats-new",
+                "title": "What's new (PR or changelog)",
+                "description": "Turn a pull request or release notes into a short \"here's what changed\" video.",
+                "kind": "what's new video",
+                "status": "ready",
+                "length_s": 40,
+                "aspect": "16:9",
+                "input": {
+                  "id": "pr",
+                  "prompt": "The pull request link, or paste your release notes",
+                  "accepts": [
+                    "url",
+                    "text"
+                  ]
+                }
+              },
+              {
+                "id": "launch-teaser",
+                "title": "Teaser",
+                "description": "Tease what's coming: one glimpse, the feeling, the date.",
+                "kind": "teaser",
+                "status": "partial",
+                "length_s": 12,
+                "aspect": "9:16",
+                "input": {
+                  "id": "url",
+                  "prompt": "Your product's website or app link",
+                  "accepts": [
+                    "url"
+                  ]
+                },
+                "partial": "Its own teaser shape (withhold, one glimpse, the date) is still being built; today it's told as a very short launch film."
+              },
+              {
+                "id": "pitch-video",
+                "title": "Pitch or crowdfunding",
+                "description": "Convince investors or backers that this is big, real and yours to build.",
+                "kind": "pitch video",
+                "status": "partial",
+                "length_s": 120,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "Your pitch: a deck, a script or a few notes",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "The big-change shape is still being built; today it's written as a launch film with your numbers."
+              },
+              {
+                "id": "app-store-preview",
+                "title": "App Store preview",
+                "description": "A 15 to 30 second recording of your app for the App Store page.",
+                "kind": "App Store preview",
+                "status": "soon",
+                "length_s": 25,
+                "aspect": "device",
+                "input": {
+                  "id": "screen-recording",
+                  "prompt": "Recordings of your app on a device",
+                  "accepts": [
+                    "files"
+                  ]
+                },
+                "soon": "Apple's capture-only rules (real recordings, no device frame, 15 to 30 s) aren't built yet.",
+                "nearest": {
+                  "id": "product-tour",
+                  "title": "Product tour",
+                  "tile": "launch"
+                }
+              }
+            ]
+          },
+          {
+            "id": "explainer",
+            "title": "Explainer",
+            "description": "Explain an idea, a process or the numbers, with animated visuals.",
+            "thumbnail": "A dot becomes a diagram: three icons connect with lines; a chart bar grows; a label pops.",
+            "group": "motion",
+            "default": "explainer",
+            "options": [
+              {
+                "id": "explainer",
+                "title": "Explainer",
+                "description": "Explain an idea with animated shapes, icons and diagrams.",
+                "kind": "explainer",
+                "status": "ready",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "What should it explain? A topic, an article or a few notes.",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "how-to",
+                "title": "How-to",
+                "description": "Teach a task in clear numbered steps.",
+                "kind": "how-to",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "steps",
+                  "prompt": "The steps, in order, or a doc that has them",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "Its own numbered-steps shape is still being built; today it's told as an explainer."
+              },
+              {
+                "id": "data-story",
+                "title": "Data story",
+                "description": "Make the numbers from a report or spreadsheet move and land.",
+                "kind": "data story",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "document",
+                  "prompt": "The report, PDF or spreadsheet the numbers come from",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "partial": "The data shape and a chart check (bars from zero, labelled units) are still being built."
+              },
+              {
+                "id": "sketch-explainer",
+                "title": "Sketch explainer",
+                "description": "A hand draws your explanation as you talk.",
+                "kind": "sketch explainer",
+                "status": "partial",
+                "length_s": 90,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "Your script or talk",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "The drawn-by-hand finish is approximated with line art; there's no hand on screen yet."
+              },
+              {
+                "id": "isometric",
+                "title": "Isometric world",
+                "description": "A tiny 3D toy world that shows how your system works.",
+                "kind": "isometric explainer",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "What should it show? A topic, a link or a few notes.",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "Works through the explainer route; a dedicated isometric look kit isn't built yet."
+              },
+              {
+                "id": "character-story",
+                "title": "Character story",
+                "description": "Drawn characters act out your story.",
+                "kind": "character story",
+                "status": "soon",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "What should it say? Paste a script, an article or a few notes.",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "soon": "Drawn characters that move and talk (rigs, mouth shapes) aren't built yet.",
+                "nearest": {
+                  "id": "explainer",
+                  "title": "Explainer",
+                  "tile": "explainer"
+                }
+              },
+              {
+                "id": "evidence-film",
+                "title": "Evidence film",
+                "description": "A technical explainer where every number comes from your own data, scans or models.",
+                "kind": "evidence film",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "document",
+                  "prompt": "The data, scan, image or model you are allowed to use",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "partial": "The recipes, source manifest and checks work offline; LAS/LAZ, CAD, slides and pathology slides need your own converter, and the proof film (acceptance) has not run yet."
+              }
+            ]
+          },
+          {
+            "id": "brand",
+            "title": "Brand film",
+            "description": "A film about who you are, in your own colours, type and voice.",
+            "thumbnail": "Big type re-divides a grid in brand colours; a cut-out photo slides into a cell; the logo lands.",
+            "group": "motion",
+            "default": "brand-film",
+            "options": [
+              {
+                "id": "brand-film",
+                "title": "Brand film or manifesto",
+                "description": "A short film about what your brand believes, in your colours and type.",
+                "kind": "brand film",
+                "status": "ready",
+                "length_s": 45,
+                "aspect": "16:9",
+                "input": {
+                  "id": "brand",
+                  "prompt": "Your brand's name or website",
+                  "accepts": [
+                    "text",
+                    "url"
+                  ]
+                }
+              },
+              {
+                "id": "kinetic-type",
+                "title": "Kinetic type",
+                "description": "Your words are the picture: type that moves on the beat.",
+                "kind": "kinetic type film",
+                "status": "ready",
+                "length_s": 30,
+                "aspect": "16:9",
+                "input": {
+                  "id": "words",
+                  "prompt": "The words to put on screen: a script, a quote or a manifesto",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "collage",
+                "title": "Collage",
+                "description": "Cut-out photos, paper and scribbles, layered like a moving zine.",
+                "kind": "collage film",
+                "status": "ready",
+                "length_s": 30,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "What's it about? A topic or a few lines.",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "rebrand-reveal",
+                "title": "Rebrand reveal",
+                "description": "Show your new look: the old, the turn, the new brand in use.",
+                "kind": "rebrand reveal",
+                "status": "ready",
+                "length_s": 40,
+                "aspect": "16:9",
+                "input": {
+                  "id": "brand-kit",
+                  "prompt": "Your new brand kit: logo, colours, fonts",
+                  "accepts": [
+                    "folder",
+                    "files"
+                  ]
+                }
+              },
+              {
+                "id": "milestone",
+                "title": "News or milestone",
+                "description": "A piece of news or a milestone, and why it matters.",
+                "kind": "milestone film",
+                "status": "ready",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "The news, in a few lines or a press release",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "event-opener",
+                "title": "Event opener",
+                "description": "Open a keynote or event with energy and the theme.",
+                "kind": "event opener",
+                "status": "partial",
+                "length_s": 90,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "The event, its theme and what's on",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "Works as a brand film; mixing in event footage is still being built."
+              },
+              {
+                "id": "title-sequence",
+                "title": "Title sequence",
+                "description": "Opening credits that set the mood for a film, show or event.",
+                "kind": "title sequence",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "The title, and the mood in a few words",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "Its own titles shape is still being built; today it's built as a brand film."
+              },
+              {
+                "id": "showreel",
+                "title": "Showreel",
+                "description": "A fast tour of your best work, beat by beat.",
+                "kind": "showreel",
+                "status": "ready",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "work",
+                  "prompt": "The work to show: clips, stills or links",
+                  "accepts": [
+                    "folder",
+                    "files",
+                    "url"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "short",
+            "title": "Short animation",
+            "description": "One short animated piece, under 15 seconds.",
+            "thumbnail": "A logo sting: a circle squashes, bounces and becomes a mark, with a tiny flash.",
+            "group": "motion",
+            "default": "logo-sting",
+            "options": [
+              {
+                "id": "logo-sting",
+                "title": "Logo sting",
+                "description": "Your logo arrives with a short, memorable move and sound.",
+                "kind": "logo sting",
+                "status": "ready",
+                "length_s": 4,
+                "aspect": "16:9",
+                "input": {
+                  "id": "logo",
+                  "prompt": "Your logo file (SVG or PNG)",
+                  "accepts": [
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "stat-card",
+                "title": "Stat or quote card",
+                "description": "One number or one quote, animated to land.",
+                "kind": "stat card",
+                "status": "ready",
+                "length_s": 8,
+                "aspect": "16:9",
+                "input": {
+                  "id": "stat",
+                  "prompt": "The number or the quote, and where it comes from",
+                  "accepts": [
+                    "text"
+                  ]
+                }
+              },
+              {
+                "id": "name-bar",
+                "title": "Name bar",
+                "description": "A name and title that slides in over footage.",
+                "kind": "name bar",
+                "status": "ready",
+                "length_s": 4,
+                "aspect": "16:9",
+                "input": {
+                  "id": "name-title",
+                  "prompt": "The name and title to show",
+                  "accepts": [
+                    "text"
+                  ]
+                }
+              },
+              {
+                "id": "animated-map",
+                "title": "Animated map",
+                "description": "Places light up, routes draw, the camera flies in.",
+                "kind": "animated map",
+                "status": "partial",
+                "length_s": 10,
+                "aspect": "16:9",
+                "input": {
+                  "id": "places",
+                  "prompt": "The places to show, in order",
+                  "accepts": [
+                    "text"
+                  ]
+                },
+                "partial": "Works as one short piece; maps inside longer films are still being built."
+              },
+              {
+                "id": "animated-post",
+                "title": "Animated post or headline",
+                "description": "A real post, review or headline animates in as proof.",
+                "kind": "animated post",
+                "status": "ready",
+                "length_s": 6,
+                "aspect": "16:9",
+                "input": {
+                  "id": "post",
+                  "prompt": "The post's link, or a screenshot of it",
+                  "accepts": [
+                    "url",
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "brand-loop",
+                "title": "Brand loop",
+                "description": "A seamless, wordless loop for a website hero or event screen.",
+                "kind": "brand loop",
+                "status": "partial",
+                "length_s": 10,
+                "aspect": "16:9",
+                "input": {
+                  "id": "brand-kit",
+                  "prompt": "Your logo and colours",
+                  "accepts": [
+                    "folder",
+                    "files"
+                  ]
+                },
+                "partial": "Loops are built; a check that the seam is invisible is still coming."
+              },
+              {
+                "id": "graphics-package",
+                "title": "Graphics package",
+                "description": "A matching set of intros, name bars, bumpers and end screens for your show.",
+                "kind": "graphics package",
+                "status": "soon",
+                "length_s": null,
+                "aspect": "16:9",
+                "input": {
+                  "id": "brand-kit",
+                  "prompt": "Your logo, fonts and colours",
+                  "accepts": [
+                    "folder",
+                    "files"
+                  ]
+                },
+                "soon": "A matching set made from one look isn't built yet; each piece can be made one at a time.",
+                "nearest": {
+                  "id": "logo-sting",
+                  "title": "Logo sting",
+                  "tile": "short"
+                }
+              },
+              {
+                "id": "character-cartoon",
+                "title": "Character cartoon",
+                "description": "A short hand-painted cartoon: one original character, a cause, then its reaction.",
+                "kind": "character cartoon",
+                "status": "partial",
+                "length_s": 15,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "The little story: who, what happens, how it ends",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                },
+                "partial": "Acceptance (31 emotions, deterministic boil, planted feet, the gate) passes on the synthetic test film; no real film has been made with it yet, and the character does not talk (no mouth shapes)."
+              }
+            ]
+          },
+          {
+            "id": "music",
+            "title": "Music video",
+            "description": "A video for your song: the lyrics, the beat or the performance.",
+            "thumbnail": "Lyric words appear on beat hits over a shifting colour plate; a waveform ticks along the bottom.",
+            "group": "motion",
+            "default": "lyric-video",
+            "options": [
+              {
+                "id": "lyric-video",
+                "title": "Lyric video",
+                "description": "Your song's words appear as they're sung, each line its own picture.",
+                "kind": "lyric video",
+                "status": "ready",
+                "length_s": null,
+                "aspect": "16:9",
+                "input": {
+                  "id": "song",
+                  "prompt": "Your song (MP3, WAV or M4A). Add the lyrics too if you have them.",
+                  "accepts": [
+                    "file",
+                    "text"
+                  ]
+                }
+              },
+              {
+                "id": "visualiser",
+                "title": "Visualiser",
+                "description": "Motion that moves with your song's beat, no lyrics needed.",
+                "kind": "visualiser",
+                "status": "partial",
+                "length_s": null,
+                "aspect": "16:9",
+                "input": {
+                  "id": "song",
+                  "prompt": "Your song (MP3, WAV or M4A)",
+                  "accepts": [
+                    "file",
+                    "text"
+                  ]
+                },
+                "partial": "Built as a lyric video without words; a treatment made for instrumentals is still coming."
+              },
+              {
+                "id": "performance-mv",
+                "title": "Performance music video",
+                "description": "Performance and story shots cut to your song.",
+                "kind": "music video",
+                "status": "partial",
+                "length_s": null,
+                "aspect": "16:9",
+                "input": {
+                  "id": "takes",
+                  "prompt": "The folder with your performance takes",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Lining up several takes to the song isn't automatic yet."
+              }
+            ]
+          },
+          {
+            "id": "reel",
+            "title": "Reel from my clips",
+            "description": "Turn a folder of clips into a reel cut to music, with titles and captions.",
+            "thumbnail": "Phone clips snap into a vertical frame on beats; a bold caption word pops; a card \"Lisbon, day 3\" wipes in.",
+            "group": "footage",
+            "default": "social-reel",
+            "options": [
+              {
+                "id": "social-reel",
+                "title": "Social reel",
+                "description": "A vertical, hook-first edit of your clips for Reels, TikTok or Shorts.",
+                "kind": "social reel",
+                "status": "ready",
+                "length_s": 30,
+                "aspect": "9:16",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                }
+              },
+              {
+                "id": "trip-reel",
+                "title": "Trip or day reel",
+                "description": "Your trip or day, cut to music with places and times.",
+                "kind": "trip reel",
+                "status": "ready",
+                "length_s": 45,
+                "aspect": "9:16",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                }
+              },
+              {
+                "id": "montage-sizzle",
+                "title": "Montage or sizzle",
+                "description": "Your best moments cut fast to one song, to excite and sell.",
+                "kind": "sizzle reel",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Cutting on the beat is still being built; it's cut as a reel to the music today."
+              },
+              {
+                "id": "event-recap",
+                "title": "Event recap",
+                "description": "The day in a minute: the arrival, the energy, the talks, the people.",
+                "kind": "event recap",
+                "status": "partial",
+                "length_s": 75,
+                "aspect": "16:9",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "The recap shape works; versions for vertical and wide at once are still coming."
+              },
+              {
+                "id": "behind-the-scenes",
+                "title": "Behind the scenes",
+                "description": "How it's made, the team and the process, kept real.",
+                "kind": "behind-the-scenes reel",
+                "status": "partial",
+                "length_s": 45,
+                "aspect": "9:16",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Its own process shape is still being built; today it's cut as a reel."
+              },
+              {
+                "id": "highlight-reel",
+                "title": "Highlight reel",
+                "description": "The best plays or moments, back to back.",
+                "kind": "highlight reel",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "A ranked \"top 5\" shape is still being built; today it's cut as a reel."
+              },
+              {
+                "id": "before-after",
+                "title": "Before and after",
+                "description": "Two states, split or wiped, so the change lands.",
+                "kind": "before-and-after",
+                "status": "soon",
+                "length_s": 15,
+                "aspect": "9:16",
+                "input": {
+                  "id": "before-after",
+                  "prompt": "The before and the after (two clips or two pictures)",
+                  "accepts": [
+                    "files"
+                  ]
+                },
+                "soon": "A split or wipe between two states isn't built into the cut yet.",
+                "nearest": {
+                  "id": "social-reel",
+                  "title": "Social reel",
+                  "tile": "reel"
+                }
+              }
+            ]
+          },
+          {
+            "id": "talking",
+            "title": "Someone talking",
+            "description": "Make a talking video clear and watchable: captions, cuts and graphics.",
+            "thumbnail": "A talking head; a name bar slides in; captions word by word; a key-point card appears beside them.",
+            "group": "footage",
+            "default": "talking-graphics",
+            "options": [
+              {
+                "id": "captions-only",
+                "title": "Captions only",
+                "description": "Your clip as it is, with clear captions.",
+                "kind": "captioned clip",
+                "status": "ready",
+                "length_s": null,
+                "aspect": "as-source",
+                "input": {
+                  "id": "one-clip",
+                  "prompt": "The video of you (or them) talking",
+                  "accepts": [
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "talking-graphics",
+                "title": "Talking video with graphics",
+                "description": "One person talking, with designed cards for the key points.",
+                "kind": "talking video",
+                "status": "ready",
+                "length_s": null,
+                "aspect": "as-source",
+                "input": {
+                  "id": "one-clip",
+                  "prompt": "The video of you (or them) talking",
+                  "accepts": [
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "founder-interview",
+                "title": "Founder or interview edit",
+                "description": "A long interview tightened into a clear story, with shots of the work over it.",
+                "kind": "founder film",
+                "status": "ready",
+                "length_s": 90,
+                "aspect": "16:9",
+                "input": {
+                  "id": "interviews",
+                  "prompt": "The interview takes, plus any b-roll or photos",
+                  "accepts": [
+                    "folder"
+                  ]
+                }
+              },
+              {
+                "id": "presenter",
+                "title": "Presenter in pictures",
+                "description": "You on a green screen, placed into pictures made for what you say.",
+                "kind": "presenter film",
+                "status": "ready",
+                "length_s": null,
+                "aspect": "16:9",
+                "input": {
+                  "id": "green-screen",
+                  "prompt": "Your green- or blue-screen clip",
+                  "accepts": [
+                    "file"
+                  ]
+                }
+              },
+              {
+                "id": "vlog",
+                "title": "Vlog",
+                "description": "You talking to camera with the day's moments in between, tight cuts.",
+                "kind": "vlog",
+                "status": "partial",
+                "length_s": 300,
+                "aspect": "16:9",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The folder with your clips. Phone and camera files are fine; subfolders too.",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Tight jump cuts and long edits are still being built; short vlogs work today."
+              },
+              {
+                "id": "podcast-clips",
+                "title": "Podcast clips",
+                "description": "The best moments from your episode, vertical, captioned, speaker in frame.",
+                "kind": "podcast clips",
+                "status": "soon",
+                "length_s": 45,
+                "aspect": "9:16",
+                "input": {
+                  "id": "one-clip",
+                  "prompt": "Your episode (video or audio)",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "soon": "Finding the best clips and keeping the speaker in frame isn't built yet.",
+                "nearest": {
+                  "id": "talking-graphics",
+                  "title": "Talking video with graphics",
+                  "tile": "talking"
+                }
+              }
+            ]
+          },
+          {
+            "id": "people",
+            "title": "Customer or team story",
+            "description": "Real people in their own words: customers, staff, the community.",
+            "thumbnail": "An interview in warm light; a lower third \"Maya, founder\"; the proof number \"3x\" lands as a card.",
+            "group": "footage",
+            "default": "customer-story",
+            "options": [
+              {
+                "id": "customer-story",
+                "title": "Customer story",
+                "description": "A customer, in their own words: the problem, the choice, the result.",
+                "kind": "customer story",
+                "status": "ready",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "interviews",
+                  "prompt": "The customer interview, plus any b-roll or their logo",
+                  "accepts": [
+                    "folder"
+                  ]
+                }
+              },
+              {
+                "id": "team-hiring",
+                "title": "Team and hiring",
+                "description": "Real people on why they work here.",
+                "kind": "hiring film",
+                "status": "ready",
+                "length_s": 75,
+                "aspect": "16:9",
+                "input": {
+                  "id": "interviews",
+                  "prompt": "The staff interviews, and any footage of the team",
+                  "accepts": [
+                    "folder"
+                  ]
+                }
+              },
+              {
+                "id": "community-story",
+                "title": "Community story",
+                "description": "Your members, volunteers or neighbours, and what you do together.",
+                "kind": "community story",
+                "status": "partial",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "interviews",
+                  "prompt": "The folder with the interviews, plus any extra footage",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Cut with the customer-story shape today; its own shape is still coming."
+              },
+              {
+                "id": "documentary-short",
+                "title": "Documentary short",
+                "description": "A true story told through people, places and interviews.",
+                "kind": "documentary short",
+                "status": "partial",
+                "length_s": 300,
+                "aspect": "16:9",
+                "input": {
+                  "id": "interviews",
+                  "prompt": "The interviews and footage",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Long films in acts are still being built; shorter ones work today."
+              }
+            ]
+          },
+          {
+            "id": "ad",
+            "title": "Social ad",
+            "description": "A scroll-stopping vertical ad: a hook, one benefit, proof, the offer.",
+            "thumbnail": "A phone frame: a creator's face, a bold hook caption, a product close-up, a \"Use code SPRING\" sticker.",
+            "group": "footage",
+            "default": "offer-ad",
+            "options": [
+              {
+                "id": "ugc-ad",
+                "title": "UGC-style ad",
+                "description": "A creator-style phone ad: a hook, one benefit, proof, the offer.",
+                "kind": "UGC ad",
+                "status": "partial",
+                "length_s": 20,
+                "aspect": "9:16",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The creator's clips",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "One version today; several hooks and the plain native look are still coming."
+              },
+              {
+                "id": "product-broll-ad",
+                "title": "Product b-roll ad",
+                "description": "Close-ups of your product with its specs animated beside it.",
+                "kind": "product ad",
+                "status": "partial",
+                "length_s": 20,
+                "aspect": "9:16",
+                "input": {
+                  "id": "product-footage",
+                  "prompt": "Your product footage, plus the specs to call out",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "partial": "Callouts that follow the product on screen are still being built."
+              },
+              {
+                "id": "offer-ad",
+                "title": "Offer or sale ad",
+                "description": "Your offer, said fast and clearly: what it is, the price, until when.",
+                "kind": "offer ad",
+                "status": "partial",
+                "length_s": 15,
+                "aspect": "9:16",
+                "input": {
+                  "id": "offer",
+                  "prompt": "The offer: what it is, the price or code, and until when",
+                  "accepts": [
+                    "text"
+                  ]
+                },
+                "partial": "One version today; several hooks to test are still coming."
+              },
+              {
+                "id": "ad-variants",
+                "title": "Ad variants",
+                "description": "Several hooks for one ad, so you can test which works.",
+                "kind": "ad variants",
+                "status": "soon",
+                "length_s": 20,
+                "aspect": "9:16",
+                "input": {
+                  "id": "clips",
+                  "prompt": "The ad's clips",
+                  "accepts": [
+                    "folder"
+                  ]
+                },
+                "soon": "Several hooks rendered from one cut isn't built yet; one version can be made today.",
+                "nearest": {
+                  "id": "ugc-ad",
+                  "title": "UGC-style ad",
+                  "tile": "ad"
+                }
+              }
+            ]
+          },
+          {
+            "id": "screen",
+            "title": "Screen recording",
+            "description": "Polish a screen recording: cut the waiting, zoom on clicks, smooth the cursor.",
+            "thumbnail": "A desktop recording zooms to a click with a ripple, pans to the next field, zooms back out.",
+            "group": "footage",
+            "default": "screen-demo",
+            "options": [
+              {
+                "id": "screen-demo",
+                "title": "Product demo",
+                "description": "Your screen recording, cut tight, with zooms on every click.",
+                "kind": "screen demo",
+                "status": "soon",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "screen-recording",
+                  "prompt": "Your screen recordings (with your voice, if you recorded one)",
+                  "accepts": [
+                    "files"
+                  ]
+                },
+                "soon": "Polishing a screen recording (cut the waiting, zoom on clicks, smooth the cursor) isn't built yet.",
+                "nearest": {
+                  "id": "product-tour",
+                  "title": "Product tour",
+                  "tile": "launch"
+                }
+              },
+              {
+                "id": "screen-tutorial",
+                "title": "Tutorial",
+                "description": "Teach it on screen, one step at a time.",
+                "kind": "screen tutorial",
+                "status": "soon",
+                "length_s": 120,
+                "aspect": "16:9",
+                "input": {
+                  "id": "screen-recording",
+                  "prompt": "Your screen recordings (with your voice, if you recorded one)",
+                  "accepts": [
+                    "files"
+                  ]
+                },
+                "soon": "Polishing a screen recording isn't built yet.",
+                "nearest": {
+                  "id": "how-to",
+                  "title": "How-to",
+                  "tile": "explainer"
+                }
+              },
+              {
+                "id": "screen-chapters",
+                "title": "Walkthrough with chapters",
+                "description": "A longer walkthrough split into chapters people can jump between.",
+                "kind": "walkthrough",
+                "status": "soon",
+                "length_s": 300,
+                "aspect": "16:9",
+                "input": {
+                  "id": "screen-recording",
+                  "prompt": "Your screen recordings (with your voice, if you recorded one)",
+                  "accepts": [
+                    "files"
+                  ]
+                },
+                "soon": "Polishing a screen recording and chapter cards aren't built yet.",
+                "nearest": {
+                  "id": "how-to",
+                  "title": "How-to",
+                  "tile": "explainer"
+                }
+              },
+              {
+                "id": "screen-pr",
+                "title": "Bug or PR walkthrough",
+                "description": "Walk your team through a bug or a change on screen.",
+                "kind": "PR walkthrough",
+                "status": "soon",
+                "length_s": 90,
+                "aspect": "16:9",
+                "input": {
+                  "id": "screen-recording",
+                  "prompt": "Your screen recordings (with your voice, if you recorded one)",
+                  "accepts": [
+                    "files"
+                  ]
+                },
+                "soon": "Polishing a screen recording isn't built yet; a PR can be made into a video today.",
+                "nearest": {
+                  "id": "whats-new",
+                  "title": "What's new (PR or changelog)",
+                  "tile": "launch"
+                }
+              }
+            ]
+          },
+          {
+            "id": "recut",
+            "title": "Re-cut a video I have",
+            "description": "Shorter, taller or translated versions of a video you've already made.",
+            "thumbnail": "One wide frame splits into 9:16, 1:1 and 16:9 versions; a \"15s\" badge flips to \"6s\".",
+            "group": "footage",
+            "default": "shorter-versions",
+            "options": [
+              {
+                "id": "shorter-versions",
+                "title": "Shorter versions",
+                "description": "Cut a video you already have into 6, 15 and 30 second versions.",
+                "kind": "cutdowns",
+                "status": "soon",
+                "length_s": 15,
+                "aspect": "9:16",
+                "input": {
+                  "id": "master",
+                  "prompt": "The video you want new versions of",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "soon": "Planning fresh short edits from a finished video isn't built yet.",
+                "nearest": {
+                  "id": "social-reel",
+                  "title": "Social reel",
+                  "tile": "reel"
+                }
+              },
+              {
+                "id": "other-sizes",
+                "title": "Other sizes",
+                "description": "The same video reframed for vertical, square and wide.",
+                "kind": "resized versions",
+                "status": "soon",
+                "length_s": null,
+                "aspect": "9:16",
+                "input": {
+                  "id": "master",
+                  "prompt": "The video you want new versions of",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "soon": "Reframing for each size (keeping faces and text in frame) isn't built yet.",
+                "nearest": null
+              },
+              {
+                "id": "another-language",
+                "title": "Another language",
+                "description": "The same video with translated captions, text and voice.",
+                "kind": "translated version",
+                "status": "soon",
+                "length_s": null,
+                "aspect": "as-source",
+                "input": {
+                  "id": "master",
+                  "prompt": "The video you want new versions of",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "soon": "Translating a finished video's captions, text and voice isn't built yet.",
+                "nearest": null
+              },
+              {
+                "id": "trailer-from-it",
+                "title": "Trailer or teaser from it",
+                "description": "Tease something longer: the setup, the stakes, the best moment, the date.",
+                "kind": "trailer",
+                "status": "soon",
+                "length_s": 60,
+                "aspect": "16:9",
+                "input": {
+                  "id": "master",
+                  "prompt": "The video you want new versions of",
+                  "accepts": [
+                    "file"
+                  ]
+                },
+                "soon": "Cutting a trailer from a long film isn't built yet.",
+                "nearest": {
+                  "id": "launch-teaser",
+                  "title": "Teaser",
+                  "tile": "launch"
+                }
+              },
+              {
+                "id": "recut-captions",
+                "title": "Add captions",
+                "description": "Your video as it is, with clear captions.",
+                "kind": "captioned video",
+                "status": "ready",
+                "length_s": null,
+                "aspect": "as-source",
+                "input": {
+                  "id": "master",
+                  "prompt": "The video to caption",
+                  "accepts": [
+                    "file"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "title": "Something else",
+            "description": "Describe it in your own words.",
+            "thumbnail": "A blinking cursor in a text box.",
+            "group": "motion",
+            "default": "something-else",
+            "options": [
+              {
+                "id": "something-else",
+                "title": "Something else",
+                "description": "Describe it in your own words.",
+                "kind": "film",
+                "status": "ready",
+                "length_s": 45,
+                "aspect": "16:9",
+                "input": {
+                  "id": "script",
+                  "prompt": "Describe it in your own words",
+                  "accepts": [
+                    "text",
+                    "file"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the brief",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Atlas launch film",
+  "current": "storyboard",
+  "steps": {
+    "storyboard": {
+      "question": "Approve the storyboard",
+      "frames": [
+        {
+          "id": "b1",
+          "beat": "Open",
+          "title": "Open",
+          "image": "storyboard/b1.png",
+          "caption": "A note appears"
+        }
+      ],
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the storyboard",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

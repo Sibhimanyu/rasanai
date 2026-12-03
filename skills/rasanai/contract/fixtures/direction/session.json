@@ -1,0 +1,30 @@
+{
+  "title": "Atlas launch film",
+  "current": "direction",
+  "steps": {
+    "direction": {
+      "question": "Pick a direction",
+      "gallery": [],
+      "suggestions": [],
+      "recommended": "a",
+      "films": [
+        {
+          "id": "f1",
+          "title": "Paper"
+        }
+      ],
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the direction",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

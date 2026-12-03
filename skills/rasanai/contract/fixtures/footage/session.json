@@ -1,0 +1,27 @@
+{
+  "title": "Atlas launch film",
+  "current": "footage",
+  "steps": {
+    "footage": {
+      "question": "Which clips?",
+      "clips": [
+        {
+          "name": "intro.mov",
+          "duration": 12.4
+        }
+      ],
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: your footage",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

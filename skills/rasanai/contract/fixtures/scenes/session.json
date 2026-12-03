@@ -1,0 +1,31 @@
+{
+  "title": "Atlas launch film",
+  "current": "scenes",
+  "steps": {
+    "scenes": {
+      "question": "Check the scenes",
+      "scenes": [
+        {
+          "id": "sc1",
+          "title": "Open",
+          "duration": 5
+        }
+      ],
+      "target_s": 30,
+      "transition_default": "cut",
+      "narrated": true,
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the scenes",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

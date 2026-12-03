@@ -1,0 +1,37 @@
+{
+  "title": "Atlas launch film",
+  "current": "animatic",
+  "steps": {
+    "animatic": {
+      "question": "Does the timing feel right?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "title": "Open",
+          "line": "Start anywhere.",
+          "visual": "A note appears",
+          "duration": 5,
+          "thumb": "animatic/sc1.png"
+        }
+      ],
+      "music": {
+        "title": "Soft pulse",
+        "file": "music/bed.wav",
+        "alternatives": []
+      },
+      "video": "animatic/draft.mp4",
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the animatic",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}

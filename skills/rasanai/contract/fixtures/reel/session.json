@@ -1,0 +1,28 @@
+{
+  "title": "Atlas launch film",
+  "current": "reel",
+  "steps": {
+    "reel": {
+      "question": "Check the cut",
+      "timeline": "reel/timeline.json",
+      "clips": [
+        {
+          "name": "intro.mov",
+          "duration": 12.4
+        }
+      ],
+      "status": "awaiting",
+      "updated": "2026-01-01T00:00:00.000Z"
+    }
+  },
+  "updated": "2026-01-01T00:00:00.000Z",
+  "activity": [
+    {
+      "t": "2026-01-01T00:00:00.000Z",
+      "msg": "Ready for you: the cut",
+      "level": "ask"
+    }
+  ],
+  "working": null,
+  "schema": 1
+}
