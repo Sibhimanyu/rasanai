@@ -2,7 +2,7 @@
 // One-command releases for RasanAI (skill) and RasanAI Studio (Mac app).
 //
 //   node scripts/release.mjs skill  <x.y.z> --title "<headline>"
-//   node scripts/release.mjs studio <x.y.z> [--build N] [--title "<headline>"]
+//   node scripts/release.mjs studio <x.y.z> [--build N] [--title "<headline>"] [--local]   (--local builds the DMG on this Mac, not on a GitHub runner)
 //   node scripts/release.mjs verify-studio
 //   node scripts/release.mjs status
 //   add --dry-run to print every step without side effects
@@ -13,7 +13,7 @@
 // See RELEASING.md.
 import { spawnSync } from "node:child_process";
 import { createHash, createPublicKey, verify as edVerify } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +52,7 @@ function pointSiteAt(dir, tag, dmgName, version, beta) {
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes("--dry-run");
+const LOCAL = argv.includes("--local");
 const flag = (name) => {
   const i = argv.indexOf(name);
   return i >= 0 ? argv[i + 1] : undefined;
@@ -470,7 +471,7 @@ const keychainPublicKey = (bin) => {
 
 // ---------- studio ----------
 async function releaseStudio(version) {
-  if (!semver(version)) throw new Error("Usage: release.mjs studio <x.y.z> [--build N] [--title \"<headline>\"]");
+  if (!semver(version)) throw new Error("Usage: release.mjs studio <x.y.z> [--build N] [--title \"<headline>\"] [--local]");
   loadState("studio", version);
   fetchMaster();
   const plist = masterFile(STUDIO_PLIST);
@@ -526,8 +527,68 @@ async function releaseStudio(version) {
     },
   });
 
+  // Switching between the GitHub build and this Mac's build: forget what the other one left behind.
+  if (LOCAL && !STATE.local) {
+    delete STATE.runId;
+    for (const k of ["dmg", "sha256File", "verifiedSha", "signature", "length"]) delete STATE[k];
+    STATE.local = true;
+    save();
+  } else if (!LOCAL && STATE.local) {
+    for (const k of ["local", "localCommit", "dmg", "sha256File", "verifiedSha", "signature", "length"]) delete STATE[k];
+    save();
+  }
+
+  // Same thing the workflow does, on this Mac: a clean worktree at the release commit, build-community.sh with the
+  // workflow's env, then the "Record bundled release configuration" checks. Output lands where the download step puts it.
+  const localBuild = {
+    name: "build the DMG on this Mac",
+    desc: `clean worktree at ${STATE.bump?.mergeSha ? STATE.bump.mergeSha.slice(0, 9) : "origin/master after the bump"}; STUDIO_VERSION=${version} STUDIO_BUILD=${build} STUDIO_ENABLE_UPDATES=1 CI=1 bash apps/macos/scripts/build-community.sh; codesign --verify --deep --strict; copy the DMG, .sha256 and release-info.plist to ${dist}`,
+    done: async () => {
+      if (!STATE.local || !STATE.dmg || !existsSync(STATE.dmg) || !STATE.sha256File || !existsSync(STATE.sha256File)) return false;
+      const want = readFileSync(STATE.sha256File, "utf8").trim().split(/\s+/)[0];
+      return want === sha256File(STATE.dmg) ? `have local build ${STATE.dmg}` : false;
+    },
+    run: async () => {
+      if (run("uname", ["-m"]).out !== "arm64") throw new Error("--local needs an Apple Silicon Mac (uname -m is not arm64).");
+      fetchMaster();
+      const sha = STATE.bump?.mergeSha || git(["rev-parse", "origin/master"]);
+      const tree = mkdtempSync(join(tmpdir(), "rasanai-rel-local-"));
+      rmSync(tree, { recursive: true, force: true });
+      try {
+        git(["worktree", "add", "--detach", tree, sha]);
+        log(`   building ${sha.slice(0, 9)} in ${tree} (a cold Swift build takes a while)`);
+        const env = { ...process.env, STUDIO_VERSION: version, STUDIO_BUILD: String(build), STUDIO_ENABLE_UPDATES: "1", CI: "1" };
+        delete env.STUDIO_PREBUILT_DIR;
+        const b = spawnSync("bash", ["apps/macos/scripts/build-community.sh"], { cwd: tree, env, stdio: "inherit" });
+        if (b.status !== 0) throw new Error(`build-community.sh failed (${b.status}); resume rebuilds it.`);
+        const out = join(tree, "apps/macos/dist");
+        const app = join(out, "RasanAI Studio.app");
+        cpSync(join(app, "Contents/Info.plist"), join(out, "release-info.plist"));
+        run("codesign", ["--verify", "--deep", "--strict", app]);
+        log(`   ${run("file", [join(app, "Contents/MacOS/RasanAIStudio")]).out}`);
+        const dmgName = readdirSync(out).find((f) => f.endsWith(".dmg"));
+        if (!dmgName) throw new Error("build-community.sh produced no .dmg");
+        rmSync(dist, { recursive: true, force: true });
+        mkdirSync(dist, { recursive: true });
+        for (const f of [dmgName, `${dmgName}.sha256`, "release-info.plist"]) cpSync(join(out, f), join(dist, f));
+        STATE.dmg = join(dist, dmgName);
+        STATE.sha256File = join(dist, `${dmgName}.sha256`);
+        STATE.local = true;
+        STATE.localCommit = sha;
+        delete STATE.runId;
+        delete STATE.verifiedSha;
+        delete STATE.signature;
+      } finally {
+        run("git", ["worktree", "remove", "--force", tree], { allowFail: true });
+        rmSync(tree, { recursive: true, force: true });
+        run("git", ["worktree", "prune"], { allowFail: true });
+      }
+    },
+  };
+
   // The workflow run
   steps.push(
+    ...(LOCAL ? [localBuild] : [
     {
       name: "dispatch studio-release-candidate.yml on master",
       desc: `gh workflow run studio-release-candidate.yml --ref master -f version=${version} -f build=${build} -f enable_updates=true`,
@@ -586,6 +647,7 @@ async function releaseStudio(version) {
         delete STATE.signature;
       },
     },
+    ]),
     {
       name: "verify the DMG's app, copy it to .context/studio-latest",
       desc: "hdiutil attach -nobrowse -readonly, check version/build/key/feed URL, ditto the app out, detach",
@@ -887,7 +949,7 @@ async function status() {
 const cmd = positional[0];
 const usage = `Usage:
   node scripts/release.mjs skill <x.y.z> --title "<headline>" [--dry-run]
-  node scripts/release.mjs studio <x.y.z> [--build N] [--title "<headline>"] [--dry-run]
+  node scripts/release.mjs studio <x.y.z> [--build N] [--title "<headline>"] [--local] [--dry-run]
   node scripts/release.mjs verify-studio
   node scripts/release.mjs status`;
 try {
