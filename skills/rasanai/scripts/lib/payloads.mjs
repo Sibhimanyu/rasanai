@@ -141,7 +141,7 @@ function shapeBrief(k) {
   k.bool("needs_source");
 }
 const shapeBrand = (k) => {
-  k.obj("brand", { need: true, dflt: {} });
+  k.obj("brand"); // no brand reference in the project: stays absent (Studio then offers "Carry on without it")
   if (isObj(k.p.brand)) {
     const b = { ...k.p.brand };
     if (b.roles === undefined || b.roles === null) { if (!k.partial) b.roles = {}; } else if (!isObj(b.roles)) { k.warn("brand.roles: expected an object; set to {}"); b.roles = {}; }
@@ -161,7 +161,7 @@ function storyBoards(k) {
   const idx = (f, key) => { try { return Object.fromEntries((readJSON(path.join(SKILL_DIR, f), {})[key] || []).map((x) => [x.id, x.name])); } catch { return {}; } };
   const moveNames = idx("library/moves/index.json", "moves"), worldNames = idx("library/styles/atlas/index.json", "styles");
   const shotOf = (sh, i) => {
-    const o = { id: str(sh.id) || `s${String(i + 1).padStart(2, "0")}`, t: Number.isFinite(Number(sh.t)) && sh.t !== null && sh.t !== "" ? Number(sh.t) : null, ...(sh.image ? { image: str(sh.image) } : {}), words: str(sh.words), move: str(sh.move), carrier_state: str(sh.carrier_state), transition: str(sh.transition), ...(sh.see ? { see: str(sh.see) } : {}) };
+    const o = { id: str(sh.id) || `s${String(i + 1).padStart(2, "0")}`, t: Number.isFinite(Number(sh.t)) ? Number(sh.t) : null, ...(sh.image ? { image: str(sh.image) } : {}), words: str(sh.words), move: str(sh.move), carrier_state: str(sh.carrier_state), transition: str(sh.transition), ...(sh.see ? { see: str(sh.see) } : {}) };
     if (o.move && moveNames[o.move]) o.move_name = moveNames[o.move];
     return o;
   };

@@ -78,7 +78,7 @@ public struct BrandPayload: Equatable, Sendable {
 
     /// The brand object; `.null` when the project has no brand reference.
     public var brand: JSONValue { raw["brand"] }
-    public var hasBrand: Bool { raw["brand"] != .null }
+    public var hasBrand: Bool { if case .object(let o) = raw["brand"] { return !o.isEmpty }; return false }
     public var roles: [String: String] { raw["brand"]["roles"].object.compactMapValues { $0.string } }
     /// Fonts as `{role: family}` (or `{role: {family}}`); the list form carries no roles and shows nothing here.
     public var fonts: [String: String] {

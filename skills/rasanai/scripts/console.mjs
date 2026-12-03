@@ -202,12 +202,20 @@ function mergeDowngrades(s) {
 }
 // A run RasanAI Studio starts has its brief in director-job.json (`brief`, contract/payloads.md, "The director job"). The first command of a headless run
 // that finds no session.json seeds it: steps.brief working with the brief's fields, current "brief", one activity "Reading your brief". Never when a
-// session already exists (a resume, a run under way), and never for a run without a job file or a brief (the browser console).
+// session already has a step (a resume, a run under way; an empty start with no steps is still seeded), and never for a run without a job file or a brief (the browser console).
 function seedFromJob() {
-  if (!HEADLESS || fs.existsSync(F.session)) return;
+  if (!HEADLESS) return;
+  const emptyStart = (s) => s && typeof s === "object" && s.steps && typeof s.steps === "object" && Object.keys(s.steps).length === 0;
+  if (fs.existsSync(F.session) && !emptyStart(readJSON(F.session, null))) return;
   const job = readJSON(path.join(RUN, "director-job.json"), null);
   if (!job || !job.brief || typeof job.brief !== "object" || Array.isArray(job.brief)) return;
-  withLock(F.sessionLock, () => { if (!fs.existsSync(F.session)) saveSession(briefSeedSession(job.brief, now())); });
+  withLock(F.sessionLock, () => {
+    const had = fs.existsSync(F.session);
+    const cur = had ? readJSON(F.session, null) : null;
+    if (had && !emptyStart(cur)) return;
+    const seed = briefSeedSession(job.brief, now());
+    saveSession(cur ? { ...cur, ...seed, activity: [...(Array.isArray(cur.activity) ? cur.activity : []), ...(seed.activity || [])] } : seed);
+  });
 }
 seedFromJob();
 function parseData() {

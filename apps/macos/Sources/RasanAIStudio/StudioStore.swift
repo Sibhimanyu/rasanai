@@ -406,7 +406,8 @@ final class StudioStore {
         guard let path = UserDefaults.standard.string(forKey: DirectorRuntime.activeRunKey) ?? DirectorRuntime.liveDriverRuns().first?.path else { return }
         let run = URL(fileURLWithPath: path)
         guard run.deletingLastPathComponent().lastPathComponent == ".rasanai",
-              FileManager.default.fileExists(atPath: run.appendingPathComponent("session.json").path) else { return }
+              FileManager.default.fileExists(atPath: run.appendingPathComponent("session.json").path)
+                || FileManager.default.fileExists(atPath: run.appendingPathComponent("director-job.json").path) else { return }
         let project = run.deletingLastPathComponent().deletingLastPathComponent()
         if runtime.adopt(run: run, project: project) {
             // The init loop marked the queue entry interrupted; its director is in fact still working, so the queue carries on when it ends.
